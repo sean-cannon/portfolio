@@ -1,0 +1,64 @@
+---
+/**
+ * A learnlist page on desktop: reads like an article, navigates like a playlist.
+ * The list is on the left, as shipped. My notebook sketch has it on the right.
+ */
+import Pin from './Pin.astro';
+const rows = [0, 1, 2, 3, 4, 5];
+---
+
+<svg class="wf" viewBox="0 0 680 540" role="img" aria-label="A desktop browser window. On the left, a list of the pages in the learnlist with a progress bar above it and the current page marked. On the right, a lead image, an article with a quiz block inside it, then comments.">
+  <rect class="wf-frame" x="52" y="14" width="576" height="512"></rect>
+  <line class="wf-ink" x1="52" y1="40" x2="628" y2="40"></line>
+  <circle class="wf-dot" cx="68" cy="27" r="4"></circle>
+  <circle class="wf-dot" cx="82" cy="27" r="4"></circle>
+  <circle class="wf-dot" cx="96" cy="27" r="4"></circle>
+
+  <!-- Learnlist and progress, where a sidebar menu would be -->
+  <rect class="wf-box wf-new" x="72" y="60" width="156" height="262"></rect>
+  <text class="wf-word" x="84" y="82">Learnlist</text>
+  <rect class="wf-box" x="84" y="94" width="96" height="10"></rect>
+  <rect x="84" y="94" width="32" height="10" style="fill:var(--ink)"></rect>
+  <text class="wf-word" x="188" y="104" style="font-size:12px">2 of 6</text>
+  {
+    rows.map((i) => (
+      <g>
+        <rect class={i === 1 ? 'wf-current' : 'wf-box'} x="84" y={120 + i * 32} width="132" height="24" />
+        <path class="wf-text" d={`M94 ${132 + i * 32} h${[86, 70, 96, 60, 88, 74][i]}`} style={i === 1 ? 'stroke:var(--on-highlight)' : undefined} />
+      </g>
+    ))
+  }
+
+  <!-- Lead image -->
+  <rect class="wf-img" x="256" y="60" width="344" height="124"></rect>
+  <path class="wf-ink" d="M276 168 l70 -64 l44 34 l60 -66 l100 96"></path>
+
+  <!-- Article content -->
+  <path class="wf-text" d="M258 208 h220 M258 230 h340 M258 248 h322 M258 266 h336 M258 284 h180"></path>
+
+  <!-- Quiz or finder block inside the content -->
+  <rect class="wf-box" x="256" y="306" width="344" height="92" style="stroke-width:3"></rect>
+  <path class="wf-text" d="M270 324 h200"></path>
+  <rect class="wf-box" x="270" y="338" width="150" height="18" rx="9"></rect>
+  <rect class="wf-current" x="436" y="338" width="150" height="18" rx="9"></rect>
+  <rect class="wf-box" x="270" y="366" width="150" height="18" rx="9"></rect>
+  <rect class="wf-box" x="436" y="366" width="150" height="18" rx="9"></rect>
+
+  <!-- Page continues -->
+  <path class="wf-ink" d="M52 420 q36 -14 72 0 t72 0 t72 0 t72 0 t72 0 t72 0 t72 0 t72 0" style="stroke-dasharray:5 5"></path>
+
+  <!-- Comments -->
+  <rect class="wf-box" x="256" y="442" width="344" height="68"></rect>
+  <line class="wf-ink" x1="256" y1="476" x2="600" y2="476"></line>
+  <circle class="wf-img" cx="276" cy="459" r="9"></circle>
+  <path class="wf-text" d="M296 459 h200"></path>
+  <circle class="wf-img" cx="276" cy="493" r="9"></circle>
+  <path class="wf-text" d="M296 493 h150"></path>
+
+  <Pin n={1} x={20} y={212} to={[72, 212]} />
+  <Pin n={2} x={20} y={99} to={[84, 99]} />
+  <Pin n={3} x={660} y={122} to={[600, 122]} />
+  <Pin n={4} x={660} y={248} to={[596, 248]} />
+  <Pin n={5} x={660} y={352} to={[600, 352]} />
+  <Pin n={6} x={660} y={476} to={[600, 476]} />
+</svg>

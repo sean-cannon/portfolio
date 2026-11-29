@@ -1,0 +1,159 @@
+---
+/**
+ * A figure with a required provenance label. Every image of client work on this site is
+ * recreated, a wireframe, blurred, or a sketch redrawn from memory, and the label says which. The kind is shown by a
+ * hatch pattern and by words, never by colour alone.
+ */
+export type FigureKind = 'recreated' | 'wireframe' | 'blurred' | 'sketch';
+
+interface Props {
+  kind: FigureKind;
+  caption: string;
+  /** Figure number within the page, e.g. 1 for "Fig. 1". */
+  number?: number;
+  /** Let the figure's content scroll sideways on narrow screens instead of shrinking. */
+  scroll?: boolean;
+}
+const labels: Record<FigureKind, string> = {
+  recreated: 'Recreated UI, dummy data',
+  wireframe: 'Wireframe',
+  blurred: 'Blurred screenshot',
+  sketch: 'Sketch, redrawn from memory',
+};
+const { kind, caption, number, scroll = false } = Astro.props;
+---
+
+<figure class="figure">
+  <div
+    class:list={['view', { scroll }]}
+    tabindex={scroll ? 0 : undefined}
+    role={scroll ? 'group' : undefined}
+    aria-label={scroll ? `${caption} Scrolls sideways.` : undefined}
+  >
+    <slot />
+  </div>
+  <figcaption>
+    <span class:list={['provenance', kind]}>
+      <span class="swatch" aria-hidden="true"></span>
+      {labels[kind]}
+    </span>
+    <span class="caption">
+      {number && <strong>Fig. {number}. </strong>}
+      {caption}
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .figure {
+    border: var(--line-heavy);
+    background: var(--surface);
+  }
+  .view {
+    background: var(--sunk);
+    padding: var(--space-4);
+    min-height: 6rem;
+  }
+  .view.scroll {
+    overflow-x: auto;
+  }
+  .view :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .view :global(.sketches) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: var(--space-4);
+    align-items: start;
+  }
+  .view :global(.sketches img) {
+    width: 100%;
+    border: var(--line-thin);
+  }
+  .view :global(.sketches.single) {
+    grid-template-columns: minmax(0, 24rem);
+    justify-content: center;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    border-top: var(--line-heavy);
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+  .provenance {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-right: var(--line-thin);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .caption {
+    flex: 1 1 16rem;
+    padding: var(--space-2) var(--space-3);
+  }
+  .swatch {
+    width: 1.5rem;
+    height: 0.875rem;
+    border: 1px solid var(--ink);
+    flex: none;
+  }
+  .recreated .swatch {
+    background: repeating-linear-gradient(135deg, var(--spot) 0 2px, transparent 2px 5px);
+  }
+  .wireframe .swatch {
+    border-style: dashed;
+  }
+  .sketch .swatch {
+    border-radius: 45% 55% 50% 40%;
+    transform: rotate(-4deg);
+  }
+  .blurred .swatch {
+    background-image: radial-gradient(var(--ink) 1px, transparent 1.2px);
+    background-size: 4px 4px;
+  }
+
+  :global(:root[data-look='poster']) {
+    .figure {
+      border: 3px solid var(--ink);
+      box-shadow: 0.6rem 0.6rem 0 var(--ink);
+    }
+    .figure figcaption {
+      border-top-width: 3px;
+    }
+    .figure .provenance {
+      background: var(--highlight);
+      color: var(--on-highlight);
+      font-stretch: 80%;
+    }
+    .figure .provenance .swatch {
+      border-color: var(--on-highlight);
+    }
+  }
+  :global(:root[data-look='feed']) {
+    .figure {
+      border: 0;
+      background: none;
+    }
+    .figure .view {
+      background: var(--surface);
+      padding: var(--space-6);
+    }
+    .figure figcaption {
+      border-top: 0;
+      padding-top: var(--space-2);
+    }
+    .figure .provenance {
+      padding-left: 0;
+      border-right: 0;
+    }
+  }
+</style>

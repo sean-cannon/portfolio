@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="Colophon" description="How this site was built: the design system, the accessibility testing, and how Claude Code was used.">
+  <h1>Colophon</h1>
+  <p class="lead intro">How this site was built. A short version for now.</p>
+
+  <Prose>
+    <h2>The system</h2>
+    <p>
+      The site runs on a small design system of its own: tokens, a type scale and a handful of components. The <a href={url('/system/')}
+        >system page</a
+      > shows all of it, rendered from the same files the site uses.
+    </p>
+    <h2>Stack</h2>
+    <p>Astro, TypeScript and React, built to static HTML. Fonts are served from this site. Nothing is loaded from a third party.</p>
+    <h2>Accessibility testing</h2>
+    <p>The target is WCAG 2.2 AA. These checks ran on November 20, 2026, against the built site, on every page, in both looks, in the light and dark themes.</p>
+    <ul>
+      <li><strong>axe-core:</strong> 0 violations on all 6 pages, in both looks and both themes, against the WCAG 2.0, 2.1 and 2.2 A and AA rules plus best practices.</li>
+      <li><strong>Contrast:</strong> a script computes the ratio for every colour pair the tokens declare and fails if one drops below AA. All 19 pairs pass in both looks and both themes.</li>
+      <li><strong>Reflow:</strong> no page scrolls sideways at 320 pixels wide. Wide figures scroll inside their own frame.</li>
+      <li><strong>Keyboard:</strong> a skip link, a visible focus ring, and a tab order that follows the page.</li>
+      <li><strong>Motion:</strong> the home page has the only animation. It runs once, the same button stops it at any point and replays it, and it does not start at all if you ask your system for reduced motion.</li>
+    </ul>
+    <p>Not tested yet: screen readers, real phones and forced-colours mode. Those come next, and this page will say what they find.</p>
+    <h2>How I used Claude Code</h2>
+    <p>
+      I built this site with Claude Code, and most of the code was written by it. I gave it a brief, my notebook sketches and my answers to
+      its questions. It proposed the visual direction, wrote the tokens and components, drew the wireframes from my sketches and ran the
+      tests above.
+    </p>
+    <p>
+      The facts are mine. I had it interview me about each project and leave a visible to-do wherever I had not given it an answer, so it
+      could not fill a gap with something that sounded right. I read every page before it was published.
+    </p>
+  </Prose>
+</Base>
+
+<style>
+  .intro {
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-12);
+  }
+</style>

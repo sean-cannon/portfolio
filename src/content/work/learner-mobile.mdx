@@ -1,0 +1,151 @@
+---
+title: Learner Mobile
+summary: A microlearning app that I took from a mobile-only feed to a desktop web app with playlists, then back to phones in React Native.
+role: Full-stack developer and UX designer
+timeline: '2016–2021'
+outcome: The client signed, and the desktop app became the main selling point for the clients that followed.
+facts:
+  - label: Scale
+    value: 10 client organizations, 5,000+ learners
+tags: ['Interaction design', 'Information architecture', 'React Native']
+order: 0
+---
+
+import { Image } from 'astro:assets';
+import Figure from '../../components/Figure.astro';
+import Callout from '../../components/Callout.astro';
+import Annotated from '../../components/Annotated.astro';
+import LmOriginalMobile from '../../components/wireframes/LmOriginalMobile.astro';
+import LmDesktopHome from '../../components/wireframes/LmDesktopHome.astro';
+import LmDesktopLearnlist from '../../components/wireframes/LmDesktopLearnlist.astro';
+import LmNativeMobile from '../../components/wireframes/LmNativeMobile.astro';
+import sketchHome from '../../assets/work/learner-mobile/sketch-desktop-home.jpg';
+import sketchLearnlist from '../../assets/work/learner-mobile/sketch-desktop-learnlist.jpg';
+import sketchMobile from '../../assets/work/learner-mobile/sketch-mobile.jpg';
+
+{/* Facts come from Sean's notes and sketches only. */}
+
+## Where it started
+
+Learner Mobile began as a mobile-only app for microlearning. The idea was "social media, but for microlearning", and it felt as stripped down as a social app: the home screen was one scrolling list of cards, and tapping a card took you one level in, to the content and its comments.
+
+There were three kinds of card.
+
+- **Articles.** Text and images. Once opened, a card read like a short article.
+- **Inline quizzes.** Answered right in the feed. They had no screen of their own.
+- **Finders.** Decision trees, three or four choices wide and as many levels deep as needed, that narrowed a choice step by step.
+
+<Figure kind="wireframe" number={1} caption="The app I started from: a feed of cards, one level deep. Drawn from memory, with no real content." scroll>
+  <Annotated
+    notes={[
+      '<strong>Article card.</strong> Opens as a short article.',
+      '<strong>Inline quiz.</strong> Answered in the feed.',
+      '<strong>Finder.</strong> Each choice opens the next level of the tree.',
+      '<strong>One level in.</strong> The content of the card.',
+      '<strong>Comments</strong> under the content.',
+    ]}
+  >
+    <LmOriginalMobile />
+  </Annotated>
+</Figure>
+
+## The job
+
+I had two things to do.
+
+1. Build a desktop web app that did what the mobile app did.
+2. Add something new: **learnlists**, later renamed Playlists.
+
+**Why desktop.** We were courting a new client who wanted Learner Mobile but needed a desktop web app. I designed it for them, and it shipped to every client that came after.
+
+**Why learnlists.** The product sold itself as learning that felt current, not like a course catalogue. But clients still had compliance training to deliver, and that needs order. The new client needed linked collections they could page through: in effect, courses made of cards. Learnlists were how we gave them that without giving up the feed.
+
+## Desktop home: from one feed to shelves
+
+The company wanted the product to feel like a consumer app, not business software, and often took cues from social media: Instagram, YouTube, Netflix. We liked how clean and cinematic Netflix's home page is, so we modelled the desktop home page on it. The single feed became rows.
+
+<Figure kind="sketch" number={2} caption="Notebook sketches of the desktop home page and a learnlist page. The sketch puts the list of pages on the right; it shipped on the left.">
+  <div class="sketches">
+    <Image src={sketchHome} alt="Hand-drawn desktop home page. Notes read: like Netflix; header content, version 2 saw a scroll of 5; pinned content, learnlist or playlist; channels." widths={[480, 960]} sizes="(min-width: 60rem) 28rem, 90vw" />
+    <Image src={sketchLearnlist} alt="Hand-drawn learnlist page. Notes read: content; other pages, like YouTube; comment section." widths={[480, 960]} sizes="(min-width: 60rem) 28rem, 90vw" />
+  </div>
+</Figure>
+
+<Figure kind="wireframe" number={3} caption="Desktop home. Hatched tiles are learnlists, the new content type." scroll>
+  <Annotated
+    minWidth="30rem"
+    notes={[
+      '<strong>Header content.</strong> One featured item at first. In version 2 it became a scroll of five.',
+      '<strong>Pinned content and learnlists</strong> share the first row.',
+      '<strong>Channels.</strong> One row for each channel.',
+    ]}
+  >
+    <LmDesktopHome />
+  </Annotated>
+</Figure>
+
+<Callout kind="decision" title="Rows by channel instead of one feed">
+  On desktop, the home page groups content into a header, a pinned row and a row for each channel. The mobile app had a single list.
+
+  The aim was a product that felt like the consumer apps learners already used. Netflix's home page was the model because it is clean and cinematic: one featured item, then rows to browse.
+</Callout>
+
+## The learnlist page: an article with a playlist beside it
+
+I designed the learnlist page as a cross between two things people already knew: a web article and a YouTube playlist. The content reads like an article, and the other pages in the list sit beside it, with the learner's progress.
+
+Quizzes and finders needed a new home. In the old app a quiz lived only in the feed. In a learnlist, a quiz or a finder became a single block inside the content column, styled to stand out from the article around it.
+
+<Figure kind="wireframe" number={4} caption="A learnlist page on desktop, with the list on the left as shipped." scroll>
+  <Annotated
+    minWidth="30rem"
+    notes={[
+      '<strong>The learnlist.</strong> Every page in order, like a YouTube playlist. The current page is marked.',
+      '<strong>Progress</strong> through the list.',
+      '<strong>Lead image</strong> for the page.',
+      '<strong>Content,</strong> laid out like a web article.',
+      '<strong>Quiz or finder.</strong> One block inside the content, made distinct.',
+      '<strong>Comment section</strong> after the content.',
+    ]}
+  >
+    <LmDesktopLearnlist />
+  </Annotated>
+</Figure>
+
+<Callout kind="decision" title="The list goes on the left">
+  The sketch above has the list on the right, as YouTube does. It shipped on the left. The list and the learner's progress are how you move through a course, so they went where a sidebar menu usually sits in a web app.
+</Callout>
+
+<Callout kind="decision" title="Reads like an article, moves like a playlist">
+  The content column and the list of pages sit side by side. A learner reads one card at a time and can always see where it sits in the course.
+</Callout>
+
+## Back to phones, in React Native
+
+After the desktop web app, I took the new design back to mobile and rebuilt the app in React Native. The home screen kept the same three parts as desktop: header content, pinned content and learnlists, then channels.
+
+<Figure kind="sketch" number={5} caption="Notebook sketch of the React Native home screen and a content page.">
+  <div class="sketches single">
+    <Image src={sketchMobile} alt="Hand-drawn phone screens. Home notes read: header content; pinned content, learnlist or playlist; channels. The content page has a comments bar at the bottom." widths={[480, 960]} sizes="(min-width: 60rem) 24rem, 90vw" />
+  </div>
+</Figure>
+
+<Figure kind="wireframe" number={6} caption="The React Native app. Hatched tiles are learnlists." scroll>
+  <Annotated
+    notes={[
+      '<strong>Header content,</strong> full width.',
+      '<strong>Pinned content and learnlists</strong> in one row.',
+      '<strong>Channels,</strong> one row each, the same as desktop.',
+      '<strong>Content</strong> of a page.',
+      '<strong>Comments,</strong> in a bar at the bottom of the screen.',
+    ]}
+  >
+    <LmNativeMobile />
+  </Annotated>
+</Figure>
+
+## Outcome
+
+The client signed. After that, the desktop app became the main selling point with the clients that followed, and the platform went on to serve 10 client organizations and more than 5,000 learners.
+
+The product kept growing in the direction learnlists started. It began as a feed of single cards; today it is sold as a learning management system.

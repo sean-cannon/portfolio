@@ -1,0 +1,538 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Tag from '../components/Tag.astro';
+import Card from '../components/Card.astro';
+import KeyFacts from '../components/KeyFacts.astro';
+import Figure from '../components/Figure.astro';
+import Callout from '../components/Callout.astro';
+import DataTable from '../components/DataTable.astro';
+import Todo from '../components/Todo.astro';
+import { looks, lookNames, colorNotes, contrastPairs, text, space, line, radius, motion, layout, type ColorRole, type ThemeName } from '../tokens';
+import { contrast, formatRatio } from '../lib/contrast';
+
+const themeNames: ThemeName[] = ['light', 'dark'];
+const skins = lookNames.flatMap((look) =>
+  themeNames.map((theme) => ({
+    look,
+    theme,
+    title: `${looks[look].label}, ${theme}`,
+    note: looks[look].themeNotes[theme],
+    color: looks[look].color[theme],
+  })),
+);
+const roles = Object.keys(looks.poster.color.light) as ColorRole[];
+
+const pairs = contrastPairs.map((p) => {
+  const ratios = skins.map((k) => contrast(k.color[p.fg], k.color[p.bg]));
+  return { ...p, ratios, ok: ratios.every((r) => r >= p.min) };
+});
+const allPass = pairs.every((p) => p.ok);
+
+const sections = [
+  { id: 'principles', label: 'Principles' },
+  { id: 'colour', label: 'Colour' },
+  { id: 'contrast', label: 'Contrast' },
+  { id: 'type', label: 'Type' },
+  { id: 'space', label: 'Space and lines' },
+  { id: 'components', label: 'Components' },
+  { id: 'accessibility', label: 'Accessibility' },
+];
+const sample = 'Plain words, real contrast, square corners.';
+---
+
+<Base title="System" description="The design system behind this site: tokens, type scale, components and measured contrast, rendered from the real source files.">
+  <header class="head">
+    <h1>System</h1>
+    <p class="lead">
+      This site has its own small design system. Everything on this page is rendered from the same token file and the same components the site
+      uses, so it cannot drift from what you see elsewhere.
+    </p>
+  </header>
+
+  <div class="layout">
+    <nav class="contents" aria-labelledby="contents-label">
+      <p class="label" id="contents-label">On this page</p>
+      <ol>
+        {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
+      </ol>
+    </nav>
+
+    <div class="doc">
+      <section id="principles" aria-labelledby="principles-h">
+        <h2 id="principles-h">Principles</h2>
+        <p class="read">
+          The site has two looks, switched from the header like a theme, and each look has a light and a dark theme. Poster is a double-bill
+          movie one-sheet. Feed gives one piece of work the whole screen. Four rules hold in both.
+        </p>
+        <ol class="rules">
+          <li><strong>One set of names.</strong> Both looks use the same colour roles, type roles and components. A component never knows which look is on.</li>
+          <li><strong>Facts go in a grid.</strong> Role, dates and outcome sit in ruled cells at the top of a case study, before any prose.</li>
+          <li><strong>Marks, not colour alone.</strong> The current item is filled and underlined. Open items carry a word and a dashed line.</li>
+          <li><strong>Every figure says what it is.</strong> Client work is under NDA, so figures are recreated, wireframed, blurred or sketched again from memory, and labeled.</li>
+        </ol>
+      </section>
+
+      <section id="colour" aria-labelledby="colour-h">
+        <h2 id="colour-h">Colour</h2>
+        <p class="read">Fourteen roles, with the same names in both looks and both themes. Components only ever use role names.</p>
+        {
+          skins.map((t) => (
+            <div class="theme">
+              <h3>{t.title}</h3>
+              <p class="read">{t.note}</p>
+              <ul class="swatches" style={`background:${t.color.paper};color:${t.color.ink};border-color:${t.color.ink}`}>
+                {roles.map((r) => (
+                  <li>
+                    <span class="chip" style={`background:${t.color[r]};border-color:${t.color.ink}`} />
+                    <span class="role">{r}</span>
+                    <code style={`background:transparent;color:${t.color['ink-2']}`}>{t.color[r]}</code>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+        <DataTable caption="What each role is for" dense>
+          <table>
+            <thead>
+              <tr><th scope="col">Role</th><th scope="col">Use</th></tr>
+            </thead>
+            <tbody>
+              {roles.map((r) => (
+                <tr><th scope="row"><code>--{r}</code></th><td>{colorNotes[r]}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </DataTable>
+      </section>
+
+      <section id="contrast" aria-labelledby="contrast-h">
+        <h2 id="contrast-h">Contrast</h2>
+        <p class="read">
+          These ratios are calculated from the token values when the site is built, using the WCAG formula, and rounded down. WCAG 2.2 AA asks for
+          4.5:1 for text and 3:1 for large text, controls and meaningful graphics.
+          {allPass ? <mark>Every pair below passes in both looks and both themes.</mark> : <strong>At least one pair below fails.</strong>}
+        </p>
+        <DataTable caption="Measured contrast, both looks and both themes" dense>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Pair</th>
+                <th scope="col">Used for</th>
+                <th scope="col" class="num">Needs</th>
+                {skins.map((k) => <th scope="col" class="num">{k.title}</th>)}
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pairs.map((p) => (
+                <tr>
+                  <th scope="row"><code>{p.fg}</code> on <code>{p.bg}</code></th>
+                  <td>{p.use}</td>
+                  <td class="num">{p.min}:1</td>
+                  {p.ratios.map((r) => <td class="num">{formatRatio(r)}</td>)}
+                  <td class={p.ok ? 'pass' : 'fail'}>{p.ok ? 'Pass' : 'Fail'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </DataTable>
+      </section>
+
+      <section id="type" aria-labelledby="type-h">
+        <h2 id="type-h">Type</h2>
+        <p class="read">Each look has its own typefaces under the same four role names. All of them are served from this site.</p>
+        {
+          lookNames.map((name) => (
+            <div class="theme">
+              <h3>{looks[name].label}</h3>
+              <dl class="families">
+                {(Object.keys(looks[name].font) as (keyof (typeof looks)[typeof name]['font'])[]).map((k) => (
+                  <div>
+                    <dt style={`font-family:${looks[name].font[k]}`}>{looks[name].fontNotes[k].split('.')[0]}</dt>
+                    <dd>
+                      <code>--font-{k}</code> {looks[name].fontNotes[k].split('. ').slice(1).join('. ')}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))
+        }
+        <h3>Scale</h3>
+        <ul class="scale">
+          {(Object.keys(text) as (keyof typeof text)[]).reverse().map((k) => (
+            <li>
+              <p class="spec"><code>--text-{k}</code><span>{text[k].use}</span></p>
+              <p
+                class="specimen"
+                style={`font-size:var(--text-${k});line-height:var(--leading-${k});font-family:var(${k === 'base' || k === 'lg' ? '--font-read' : '--font-frame'});font-weight:${['base', 'lg'].includes(k) ? 400 : ['xs', 'sm'].includes(k) ? 600 : 800};letter-spacing:${['display', '3xl'].includes(k) ? '-0.03em' : 'normal'}`}
+              >
+                {sample}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="space" aria-labelledby="space-h">
+        <h2 id="space-h">Space and lines</h2>
+        <h3>Spacing</h3>
+        <p class="read">A 4px base. Tight inside a group, generous between groups, and more space above a heading than below it.</p>
+        <ul class="spaces">
+          {Object.entries(space).map(([k, v]) => (
+            <li><code>--space-{k}</code><span class="bar" style={`width:${v}`} /><span class="frame-text">{parseFloat(v) * 16}px</span></li>
+          ))}
+        </ul>
+        <h3>Line weights</h3>
+        <ul class="lines">
+          {Object.entries(line).map(([k, v]) => (
+            <li>
+              <span class="sample" style={`border-top:var(--line-${k})`} />
+              <p><code>--line-{k}</code> {v.use}</p>
+            </li>
+          ))}
+        </ul>
+        <DataTable caption="Corners, motion and layout" dense>
+          <table>
+            <thead>
+              <tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Use</th></tr>
+            </thead>
+            <tbody>
+              {Object.entries(radius).map(([k, v]) => <tr><th scope="row"><code>--radius-{k}</code></th><td>{v.value}</td><td>{v.use}</td></tr>)}
+              {Object.entries(motion).map(([k, v]) => <tr><th scope="row"><code>--{k}</code></th><td>{v.value}</td><td>{v.use}</td></tr>)}
+              {Object.entries(layout).map(([k, v]) => <tr><th scope="row"><code>--{k}</code></th><td>{v.value}</td><td>{v.use}</td></tr>)}
+            </tbody>
+          </table>
+        </DataTable>
+      </section>
+
+      <section id="components" aria-labelledby="components-h">
+        <h2 id="components-h">Components</h2>
+        <p class="read">Each example below is the live component, not a picture of it. Try them with a keyboard and in both themes.</p>
+
+        <div class="demo">
+          <h3>Button</h3>
+          <p class="read">For the one or two main actions on a page. A link that looks like a button is still a link. Disabled is dashed and struck through, so it does not rely on fading.</p>
+          <div class="stage row">
+            <Button href="#components" arrow>Link, solid</Button>
+            <Button href="#components" variant="outline">Link, outline</Button>
+            <Button>Button</Button>
+            <Button disabled>Disabled</Button>
+          </div>
+        </div>
+
+        <div class="demo">
+          <h3>Tag</h3>
+          <p class="read">A short label. Not interactive.</p>
+          <div class="stage row">
+            <Tag>TypeScript</Tag>
+            <Tag>WCAG 2.2 AA</Tag>
+            <Tag variant="draft">Draft</Tag>
+          </div>
+        </div>
+
+        <div class="demo">
+          <h3>Key facts</h3>
+          <p class="read">The title block. A description list, so a screen reader hears each label with its value.</p>
+          <div class="stage">
+            <KeyFacts
+              label="Example project at a glance"
+              facts={[
+                { label: 'Summary', value: 'One sentence that says what the project was and who it was for.', wide: true },
+                { label: 'My role', value: 'Design engineer' },
+                { label: 'When', value: '2026' },
+                { label: 'Team', value: 'Still to confirm', todo: true },
+              ]}
+            />
+          </div>
+        </div>
+
+        <div class="demo">
+          <h3>Card</h3>
+          <p class="read">One case study in an index. The title is the only link and its target covers the whole row. A card with no link is dashed: not built yet.</p>
+          <div class="stage">
+            <Card title="Example case study" summary="One sentence on what it was and what changed." href="#components" meta="Role, year" tags={['Design system', 'Accessibility']} headingLevel={4} />
+            <Card title="Not written yet" summary="A study that is planned but has no page." meta="Planned" headingLevel={4} />
+          </div>
+        </div>
+
+        <div class="demo">
+          <h3>Figure</h3>
+          <p class="read">Every figure carries one of three provenance labels. The component will not build without one.</p>
+          <div class="stage grid">
+            <Figure kind="recreated" number={1} caption="A screen rebuilt in code with made-up data."><div class="blank" /></Figure>
+            <Figure kind="wireframe" number={2} caption="A structural sketch, no real content."><div class="blank" /></Figure>
+            <Figure kind="blurred" number={3} caption="A real screenshot with the content obscured."><div class="blank" /></Figure>
+            <Figure kind="sketch" number={4} caption="A notebook sketch drawn again from memory, not the original."><div class="blank" /></Figure>
+          </div>
+        </div>
+
+        <div class="demo">
+          <h3>Callout</h3>
+          <p class="read">An aside that should not be missed. The kind is written out, never shown by colour alone.</p>
+          <div class="stage stack">
+            <Callout kind="decision" title="Use role names, not raw colours"><p>Components reference <code>--ink</code> and <code>--paper</code>, so a theme is one block of values.</p></Callout>
+            <Callout kind="note"><p>Context the reader needs before the next section.</p></Callout>
+            <Callout kind="caution" title="Recreated data"><p>The numbers in this figure are invented for the example.</p></Callout>
+          </div>
+        </div>
+
+        <div class="demo">
+          <h3>Data table</h3>
+          <p class="read">A real table with row and column headers. On a narrow screen the table scrolls inside its own named, focusable region and the page stays still. The contrast table above is one.</p>
+        </div>
+
+        <div class="demo">
+          <h3>Open item</h3>
+          <p class="read">Anything unfinished is marked in red with the words “To do” and a dashed line. None should be left when the site is published.</p>
+          <div class="stage stack">
+            <p>Inline: <Todo>confirm this number.</Todo></p>
+            <Todo block>A whole section still to write.</Todo>
+          </div>
+        </div>
+
+        <div class="demo">
+          <h3>Prose</h3>
+          <p class="read">Long-form text runs at a 68-character measure. Figures and tables may run wider than the text.</p>
+        </div>
+      </section>
+
+      <section id="accessibility" aria-labelledby="accessibility-h">
+        <h2 id="accessibility-h">Accessibility</h2>
+        <p class="read">The target is WCAG 2.2 AA. These are built into the system, so a page gets them without extra work.</p>
+        <ul class="rules">
+          <li><strong>Structure.</strong> One <code>h1</code> per page, headings in order, landmarks for header, navigation, main and footer, and a skip link.</li>
+          <li><strong>Keyboard.</strong> Everything works without a mouse. Focus is a 3px ink ring with a highlight gap, visible on every ground in both themes.</li>
+          <li><strong>Targets.</strong> Controls are at least 44px tall in the header and buttons; nothing interactive is smaller than 24px.</li>
+          <li><strong>Reflow.</strong> Pages work at 320px wide with no sideways scrolling. Wide tables scroll inside their own region.</li>
+          <li><strong>Motion.</strong> One animation on the site, on the home page. A button stops and replays it, and it does not start if you ask your system for reduced motion.</li>
+          <li><strong>Looks and themes.</strong> Light and dark follow your system setting, and the header switch overrides it. A second switch changes the look. Both remember your choice.</li>
+          <li><strong>Colour.</strong> Never the only signal. See the contrast table for measured values.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    margin-top: var(--space-12);
+  }
+  .contents {
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+  }
+  .contents ol {
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    border-top: var(--line-thin);
+  }
+  .contents li {
+    border-bottom: var(--line-thin);
+  }
+  .contents a {
+    display: block;
+    padding: var(--space-2) 0;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  @media (min-width: 60rem) {
+    .layout {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+    .contents {
+      position: sticky;
+      top: var(--space-6);
+      align-self: start;
+    }
+  }
+  .doc > section + section {
+    margin-top: var(--space-16);
+  }
+  .doc > section {
+    border-top: var(--line-heavy);
+    padding-top: var(--space-4);
+  }
+  .doc h2 {
+    margin-bottom: var(--space-4);
+  }
+  .doc h3 {
+    margin-top: var(--space-12);
+    margin-bottom: var(--space-2);
+  }
+  .read {
+    max-width: var(--measure);
+  }
+  .read + .read {
+    margin-top: var(--space-3);
+  }
+  .rules {
+    max-width: var(--measure);
+    margin-top: var(--space-4);
+    padding-left: 1.25em;
+  }
+  .rules li + li {
+    margin-top: var(--space-2);
+  }
+  .rules li::marker {
+    font-family: var(--font-frame);
+    font-weight: 700;
+  }
+
+  /* Colour */
+  .theme h3 {
+    margin-top: var(--space-8);
+  }
+  .swatches {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: var(--space-4);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: var(--space-4);
+    border: 2px solid;
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+  }
+  .swatches li {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .chip {
+    display: block;
+    height: 3rem;
+    border: 1px solid;
+  }
+  .role {
+    font-weight: 700;
+  }
+  .swatches code {
+    padding: 0;
+  }
+  .doc :global(.table) {
+    margin-top: var(--space-8);
+  }
+  .pass {
+    color: var(--pass);
+    font-weight: 700;
+  }
+  .fail {
+    color: var(--redline);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  /* Type */
+  .families {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+  }
+  .families dt {
+    font-size: var(--text-2xl);
+    line-height: 1.1;
+    font-weight: 700;
+  }
+  .families dd {
+    margin: var(--space-2) 0 0;
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+  .scale {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: var(--line-thin);
+  }
+  .scale li {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+    border-bottom: var(--line-thin);
+  }
+  .spec {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    align-items: baseline;
+    font-family: var(--font-frame);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+  .specimen {
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  /* Space and lines */
+  .spaces,
+  .lines {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+  }
+  .spaces li {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) 3rem;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-1);
+  }
+  .bar {
+    display: block;
+    height: 0.75rem;
+    background: var(--ink);
+  }
+  .spaces .frame-text {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .lines li {
+    display: grid;
+    grid-template-columns: minmax(3rem, 8rem) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-2);
+  }
+  .lines p {
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+  }
+
+  /* Component demos */
+  .stage {
+    margin-top: var(--space-4);
+    padding: var(--space-6) 0;
+    border-top: var(--line-thin);
+    border-bottom: var(--line-thin);
+  }
+  .stage.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+  }
+  .stage.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-4);
+  }
+  .blank {
+    height: 5rem;
+    border: var(--line-dashed);
+  }
+</style>

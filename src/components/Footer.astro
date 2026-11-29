@@ -1,0 +1,77 @@
+---
+import { url } from '../lib/url';
+
+interface Props {
+  sheet: string;
+}
+const { sheet } = Astro.props;
+const built = new Date();
+const builtLabel = built.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'America/Chicago' });
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <dl class="block">
+      <div class="cell who">
+        <dt class="label">Designed and built by</dt>
+        <dd>Sean Cannon</dd>
+      </div>
+      <div class="cell">
+        <dt class="label">Sheet</dt>
+        <dd>{sheet}</dd>
+      </div>
+      <div class="cell">
+        <dt class="label">Last built</dt>
+        <dd><time datetime={built.toISOString().slice(0, 10)}>{builtLabel}</time></dd>
+      </div>
+      <div class="cell">
+        <dt class="label">Elsewhere</dt>
+        <dd>
+          <a href="mailto:mrcannon@gmail.com">Email</a>, <a href="https://linkedin.com/in/sean-cannon-hu">LinkedIn</a>,
+          <a href="https://github.com/sean-cannon">GitHub</a>
+        </dd>
+      </div>
+      <div class="cell">
+        <dt class="label">How it was made</dt>
+        <dd>
+          <a href={url('/system/')}>System</a>, <a href={url('/colophon/')}>Colophon</a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    padding-bottom: var(--space-8);
+  }
+  .block {
+    display: flex;
+    flex-wrap: wrap;
+    border: var(--line-heavy);
+    /* Hairlines between cells: a 1px gap over a rule-coloured ground. */
+    gap: 1px;
+    background: var(--rule);
+  }
+  .cell {
+    flex: 1 1 11rem;
+    background: var(--surface);
+    padding: var(--space-3) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .who dd {
+    font-weight: 800;
+  }
+  dd {
+    margin: 0;
+  }
+  dd a {
+    display: inline-block;
+    padding-block: var(--space-1);
+  }
+</style>

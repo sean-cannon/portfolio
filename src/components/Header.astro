@@ -1,0 +1,114 @@
+---
+import { url, isCurrent } from '../lib/url';
+import ThemeToggle from './ThemeToggle.astro';
+import LookToggle from './LookToggle.astro';
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/work/', label: 'Work' },
+  { href: '/system/', label: 'System' },
+  { href: '/colophon/', label: 'Colophon' },
+];
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="name" href={url('/')}>Sean Cannon</a>
+    <nav aria-label="Main">
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={url(l.href)} aria-current={isCurrent(path, l.href) ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="switches">
+      <LookToggle />
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: var(--line-heavy);
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    column-gap: var(--space-6);
+  }
+  .name {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    font-weight: 800;
+    font-size: var(--text-base);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    margin-right: auto;
+  }
+  nav,
+  .switches {
+    display: flex;
+  }
+  :global(:root[data-look='poster']) .site-header {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-stretch: 85%;
+    border-bottom-width: 3px;
+  }
+  :global(:root[data-look='poster']) .name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--text-xl);
+    letter-spacing: 0.03em;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    padding-inline: var(--space-3);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  /* The current page is marked by a highlight and a heavy underline, not colour alone. */
+  nav a[aria-current='page'] {
+    background: var(--highlight);
+    color: var(--on-highlight);
+    box-shadow: inset 0 -3px 0 var(--on-highlight);
+  }
+  nav a:focus-visible,
+  .name:focus-visible {
+    outline-offset: -3px;
+    box-shadow: inset 0 0 0 5px var(--highlight);
+  }
+  @media (max-width: 36rem) {
+    .bar {
+      column-gap: var(--space-3);
+    }
+    nav {
+      order: 3;
+      flex-basis: 100%;
+      border-top: var(--line-thin);
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: calc(var(--gutter) - var(--space-3));
+    }
+  }
+</style>

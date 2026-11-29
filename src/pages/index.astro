@@ -1,0 +1,902 @@
+---
+import Base from '../layouts/Base.astro';
+import KeyFacts from '../components/KeyFacts.astro';
+import Button from '../components/Button.astro';
+import LmDesktopLearnlist from '../components/wireframes/LmDesktopLearnlist.astro';
+import { getWork } from '../lib/work';
+import { url } from '../lib/url';
+
+const work = await getWork();
+
+const facts = [
+  { label: 'Role', value: 'Design engineer' },
+  { label: 'Experience', value: '10 years' },
+  { label: 'Front end', value: 'React, React Native, TypeScript' },
+  { label: 'Back end', value: 'C#/.NET, SQL Server, Azure' },
+  { label: 'Training', value: 'NN/g UX certificate' },
+  { label: 'AI tools', value: 'Claude Code. I led its adoption on my last team.' },
+];
+---
+
+<Base title="Sean Cannon" description="Sean Cannon is a design engineer. He designs interfaces and builds them in React and TypeScript." sheet="Home" bleed>
+  <section class="hero" aria-labelledby="statement" data-hero data-stage="4">
+    <div class="wrap hero-inner">
+      <h1 id="statement">
+        <span class="visually-hidden">Sean Cannon, designer and developer.</span>
+        <span class="stage" aria-hidden="true">
+          <span class="words">
+            <span class="l1">Design</span>
+            <span class="l2">Think<span class="ing">ing</span></span>
+          </span>
+          <svg class="proto" viewBox="0 0 300 150" focusable="false">
+            <rect x="2" y="2" width="230" height="146" pathLength="1"></rect>
+            <path d="M2 24 H232" pathLength="1"></path>
+            <rect x="18" y="40" width="90" height="62" pathLength="1"></rect>
+            <path d="M26 92 l22 -26 l16 14 l18 -22 l20 34" pathLength="1"></path>
+            <path d="M124 48 H214 M124 66 H196 M124 84 H206" pathLength="1"></path>
+            <rect x="18" y="116" width="70" height="20" pathLength="1"></rect>
+            <path d="M246 60 l40 15 l-17 6 l-6 17 z" pathLength="1"></path>
+          </svg>
+          <span class="final">
+            <span class="t1">Designer</span>
+            <span class="t2-row"><span class="plus only-poster">plus!</span><span class="t2">Developer</span></span>
+          </span>
+        </span>
+      </h1>
+
+      <div class="say">
+        <div class="trail-row">
+          <ol class="trail" aria-label="How I work, in order">
+            <li>Thinking</li>
+            <li>Design thinking</li>
+            <li>Prototype</li>
+            <li>Production code</li>
+          </ol>
+          <button class="replay" type="button" data-replay hidden>Stop</button>
+        </div>
+        <p class="lead">
+          I'm Sean Cannon, a design engineer. For 10 years I've taken products from the first workshop to the production deploy: the
+          research, the design and the code.
+        </p>
+        <p class="actions">
+          <Button href="#work" arrow>See the work</Button>
+          <Button href={url('/system/')} variant="outline">How this site is built</Button>
+        </p>
+      </div>
+
+      <div class="ballyhoo only-poster">
+        <div class="oval" aria-hidden="true"><LmDesktopLearnlist /></div>
+        <p class="tag t-a">He thought of it!</p>
+        <p class="tag t-b">Then he shipped it!</p>
+        <p class="tag t-c">10 years, one person</p>
+      </div>
+
+      <a
+        class="matrix only-feed"
+        href="https://github.com/sean-cannon"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Yes, I'm a developer. Open my GitHub in a new tab."
+        data-matrix
+      >
+        <canvas aria-hidden="true"></canvas>
+        <span class="tip" aria-hidden="true">
+          Yes, I'm a developer
+          <svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3h8v8M13 3 3 13" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+        </span>
+      </a>
+
+      <nav class="rail only-feed" aria-label="On this page">
+        <a href="#work">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"></path></svg>
+          Work
+        </a>
+        <a href={url('/system/')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"></path></svg>
+          System
+        </a>
+        <a href="#about">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"></path></svg>
+          Contact
+        </a>
+      </nav>
+    </div>
+
+    <p class="billing only-poster">
+      A <strong>Sean Cannon</strong> production <span class="dot" aria-hidden="true">·</span> research <span class="dot" aria-hidden="true">·</span> interface design
+      <span class="dot" aria-hidden="true">·</span> React <span class="dot" aria-hidden="true">·</span> React Native <span class="dot" aria-hidden="true">·</span> TypeScript
+      <span class="dot" aria-hidden="true">·</span> C#/.NET <span class="dot" aria-hidden="true">·</span> SQL Server <span class="dot" aria-hidden="true">·</span> Azure
+      <span class="dot" aria-hidden="true">·</span> starring <strong>Learner Mobile</strong> <span class="dot" aria-hidden="true">·</span> tested to WCAG 2.2 AA
+    </p>
+
+    <script is:inline>
+      (function () {
+        var hero = document.currentScript.closest('[data-hero]');
+        var button = hero.querySelector('[data-replay]');
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var steps = [0, 600, 1200, 2100, 3000];
+        var timers = [];
+        var label = function () {
+          button.textContent = hero.dataset.playing ? 'Stop' : 'Replay';
+        };
+        function done() {
+          delete hero.dataset.playing;
+          label();
+        }
+        function play() {
+          timers.forEach(clearTimeout);
+          timers = steps.map(function (ms, stage) {
+            return setTimeout(function () {
+              hero.dataset.stage = String(stage);
+              // In the Feed look the code bursts follow, and their script ends the run.
+              if (stage === 4 && document.documentElement.dataset.look !== 'feed') done();
+            }, ms);
+          });
+          hero.dataset.playing = '1';
+          hero.dataset.stage = '0';
+          label();
+        }
+        function stop() {
+          timers.forEach(clearTimeout);
+          hero.dataset.stage = '4';
+          done();
+          hero.dispatchEvent(new CustomEvent('hero:stop'));
+        }
+        hero.addEventListener('hero:done', done);
+        // The run lasts longer than five seconds in the Feed look, so the same button stops it at any
+        // point (WCAG 2.2.2). It never starts for people who ask for less motion.
+        if (!still.matches) {
+          button.hidden = false;
+          button.addEventListener('click', function () {
+            if (hero.dataset.playing) stop();
+            else play();
+          });
+          play();
+        }
+      })();
+    </script>
+  </section>
+
+  <script>
+    // Feed look only: for a moment, most of the first screen "glitches" into falling code.
+    // It plays three times after the headline lands on Developer, and once more each time the pointer or focus enters it.
+    const link = document.querySelector<HTMLAnchorElement>('[data-matrix]');
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    const canvas = link?.querySelector('canvas');
+    const ctx = canvas?.getContext('2d');
+    if (link && hero && canvas && ctx) {
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const glyphs = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉ0123456789<>/{}=;';
+      const size = 18;
+      let drops: number[] = [];
+      let timer = 0;
+      let stopAt = 0;
+
+      const fit = () => {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const { width, height } = link.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.round(width * ratio));
+        canvas.height = Math.max(1, Math.round(height * ratio));
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.font = `${size}px ui-monospace, Menlo, Consolas, monospace`;
+        ctx.fillStyle = '#030a05';
+        ctx.fillRect(0, 0, width, height);
+        const rows = height / size;
+        drops = Array.from({ length: Math.ceil(width / size) }, () => Math.floor(Math.random() * -rows));
+        return { width, height };
+      };
+
+      const draw = (width: number, height: number) => {
+        ctx.fillStyle = 'rgba(3, 10, 5, 0.16)';
+        ctx.fillRect(0, 0, width, height);
+        drops.forEach((row, col) => {
+          const y = row * size;
+          if (y >= 0) {
+            ctx.fillStyle = Math.random() > 0.92 ? '#d6ffe4' : '#22e06b';
+            ctx.fillText(glyphs[Math.floor(Math.random() * glyphs.length)], col * size, y);
+          }
+          drops[col] = y > height && Math.random() > 0.95 ? 0 : row + 1;
+        });
+      };
+
+      const stop = () => {
+        window.clearInterval(timer);
+        timer = 0;
+        link.removeAttribute('data-on');
+      };
+
+      const start = (ms: number) => {
+        if (document.documentElement.dataset.look !== 'feed') return;
+        stopAt = performance.now() + ms;
+        if (timer) return;
+        const { width, height } = fit();
+        // Start part-way down so the first frame already looks like running code.
+        for (let i = 0; i < 26; i++) draw(width, height);
+        link.setAttribute('data-on', '');
+        if (still.matches) {
+          // No animation: show one still frame briefly, then clear it.
+          timer = window.setTimeout(stop, ms);
+          return;
+        }
+        timer = window.setInterval(() => {
+          draw(width, height);
+          if (performance.now() > stopAt) stop();
+        }, 55);
+      };
+
+      // After the headline rests on its final words: three bursts with a pause between, then it stops.
+      // The Stop button in the headline ends it early.
+      const BURSTS = 3;
+      const BURST_MS = 1600;
+      const GAP_MS = 2200;
+      let queue: number[] = [];
+      const cancel = () => {
+        queue.forEach((id) => window.clearTimeout(id));
+        queue = [];
+      };
+      if (!still.matches) {
+        new MutationObserver(() => {
+          if (hero.dataset.stage === '0') cancel();
+          if (hero.dataset.stage === '4' && hero.dataset.playing && queue.length === 0) {
+            if (document.documentElement.dataset.look !== 'feed') return;
+            for (let i = 0; i < BURSTS; i++) {
+              queue.push(window.setTimeout(() => start(BURST_MS), 300 + i * (BURST_MS + GAP_MS)));
+            }
+            queue.push(
+              window.setTimeout(
+                () => {
+                  queue = [];
+                  hero.dispatchEvent(new CustomEvent('hero:done'));
+                },
+                300 + (BURSTS - 1) * (BURST_MS + GAP_MS) + BURST_MS,
+              ),
+            );
+          }
+        }).observe(hero, { attributes: true, attributeFilter: ['data-stage'] });
+        hero.addEventListener('hero:stop', () => {
+          cancel();
+          stop();
+        });
+      }
+
+      // Pointing at it or focusing it plays one more burst. It never loops, so the headline is not hidden for long.
+      const again = () => start(2400);
+      link.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && again());
+      link.addEventListener('focus', again);
+      link.addEventListener('pointermove', (e) => {
+        const box = link.getBoundingClientRect();
+        link.style.setProperty('--tip-x', `${e.clientX - box.left}px`);
+        link.style.setProperty('--tip-y', `${e.clientY - box.top}px`);
+      });
+    }
+  </script>
+
+  <section class="work" id="work" aria-labelledby="work-heading">
+    <div class="wrap"><h2 id="work-heading">Work</h2></div>
+    {
+      work.map((entry) => (
+        <article class="piece">
+          <div class="wrap piece-inner">
+            {entry.id === 'learner-mobile' && (
+              <div class="media" aria-hidden="true">
+                <LmDesktopLearnlist />
+              </div>
+            )}
+            <div class="caption">
+              <p class="label">
+                {entry.data.role}, {entry.data.timeline}
+              </p>
+              <h3>
+                <a href={url(`/work/${entry.id}/`)}>{entry.data.title}</a>
+              </h3>
+              <p class="summary">{entry.data.summary}</p>
+              {!entry.data.todo.includes('outcome') && <p class="outcome">{entry.data.outcome}</p>}
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="about" id="about" aria-labelledby="about-heading">
+    <div class="wrap about-inner">
+      <div class="stack about-text">
+        <h2 id="about-heading">About</h2>
+        <p>
+          I've spent 10 years as the person who designs the product and also writes its code: C#/.NET and SQL Server on the back end, React,
+          React Native and TypeScript on the front, running on Azure. I hold the NN/g UX certificate, I run design-thinking workshops, and I
+          wrote a design framework and trained a whole organization on it.
+        </p>
+        <p>
+          Most recently I was the founding engineer of an internal AI meeting platform that rolled out to more than 500 employees. I was one
+          of the first people in that organization to use Claude Code, and I led my team's adoption of it.
+        </p>
+        <p class="frame-text contact">
+          <a href="mailto:mrcannon@gmail.com">mrcannon@gmail.com</a>
+          <a href="https://linkedin.com/in/sean-cannon-hu">LinkedIn</a>
+          <a href="https://github.com/sean-cannon">GitHub</a>
+        </p>
+      </div>
+      <KeyFacts facts={facts} label="Sean Cannon at a glance" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Shared: the headline sequence ---------- */
+  h1 {
+    margin: 0;
+    line-height: var(--stage-leading);
+    font-size: var(--stage-size);
+  }
+  /* Every stage sits in the same grid cell, so the statement never changes size as it plays. */
+  .stage {
+    display: grid;
+    align-items: end;
+    justify-items: start;
+    height: var(--stage-height);
+  }
+  .stage > * {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .words,
+  .l1,
+  .l2,
+  .t1,
+  .t2-row {
+    display: block;
+  }
+  .l1,
+  .ing {
+    opacity: 0;
+  }
+  .proto {
+    height: var(--proto-height);
+    width: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .proto > * {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  [data-stage='0'] .words,
+  [data-stage='1'] .words,
+  [data-stage='2'] .words,
+  [data-stage='3'] .proto,
+  [data-stage='4'] .final {
+    opacity: 1;
+    visibility: visible;
+  }
+  [data-stage='1'] .ing,
+  [data-stage='2'] .ing,
+  [data-stage='2'] .l1 {
+    opacity: 1;
+  }
+  [data-stage='3'] .proto > * {
+    stroke-dashoffset: 0;
+  }
+
+  .say {
+    display: grid;
+    gap: var(--space-6);
+    max-width: 38rem;
+  }
+  .trail-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    font-family: var(--font-frame);
+    font-size: var(--text-base);
+  }
+  .trail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-weight: 700;
+  }
+  .trail li {
+    padding: 0.1em 0.45em;
+    border: 2px dashed var(--rule);
+    color: var(--ink-2);
+  }
+  [data-stage='0'] .trail li:nth-child(-n + 1),
+  [data-stage='1'] .trail li:nth-child(-n + 1),
+  [data-stage='2'] .trail li:nth-child(-n + 2),
+  [data-stage='3'] .trail li:nth-child(-n + 3),
+  [data-stage='4'] .trail li {
+    border: 2px solid var(--highlight);
+    background: var(--highlight);
+    color: var(--on-highlight);
+  }
+  .replay {
+    min-height: 2rem;
+    padding: 0 var(--space-3);
+    border: 2px solid var(--ink);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .replay:hover {
+    background: var(--highlight);
+    color: var(--on-highlight);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    font-weight: 700;
+  }
+  .contact a {
+    display: inline-block;
+    padding-block: var(--space-1);
+  }
+  .about-text {
+    max-width: var(--measure);
+  }
+  .piece h3 a {
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.12em;
+  }
+  .summary,
+  .outcome {
+    max-width: 52ch;
+  }
+  .outcome {
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stage > *,
+    .l1,
+    .ing,
+    .trail li {
+      transition:
+        opacity var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease),
+        background-color var(--dur-fast) var(--ease);
+    }
+    [data-stage='3'] .proto > * {
+      transition: stroke-dashoffset 700ms var(--ease);
+    }
+    [data-stage='3'] .proto > :nth-child(n + 3) {
+      transition-delay: 150ms;
+    }
+    [data-stage='3'] .proto > :nth-child(n + 6) {
+      transition-delay: 300ms;
+    }
+  }
+
+  /* ---------- Poster: a double-bill one-sheet ---------- */
+  :global(:root[data-look='poster']) {
+    .hero {
+      --stage-size: min(20.5vw, 18rem);
+      --stage-leading: 0.92;
+      --stage-height: 1.52em;
+      --proto-height: 1.2em;
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+      padding-block: var(--space-4) var(--space-12);
+    }
+    h1 {
+      color: var(--accent);
+      text-shadow: 0.024em 0.02em 0 var(--ink);
+    }
+    .l1,
+    .t2-row {
+      font-size: 0.5em;
+      color: var(--ink);
+      text-shadow: none;
+    }
+    .t2-row {
+      display: flex;
+      align-items: center;
+      gap: 0.2em;
+      margin-top: 0.06em;
+    }
+    .plus {
+      font-size: 0.34em;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.1em 0.5em 0.14em;
+      transform: rotate(-4deg);
+      text-transform: none;
+    }
+    .proto {
+      color: var(--ink);
+    }
+    .lead {
+      font-weight: 600;
+    }
+    .ballyhoo {
+      position: relative;
+      padding-block: 3.25rem 4.5rem;
+    }
+    .oval {
+      width: min(100%, 26rem);
+      aspect-ratio: 7 / 5;
+      margin-inline: auto;
+      border: 5px solid var(--ink);
+      border-radius: 50%;
+      background: var(--surface);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+    .oval :global(svg) {
+      width: 82%;
+    }
+    .tag {
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 0.9rem + 1.4vw, 2rem);
+      line-height: 1.05;
+      text-transform: uppercase;
+      padding: 0.25em 0.5em;
+      border: 3px solid var(--ink);
+      white-space: nowrap;
+    }
+    .t-a {
+      left: 0;
+      top: 0;
+      background: var(--accent);
+      color: var(--on-accent);
+      transform: rotate(-4deg);
+    }
+    .t-b {
+      right: 0;
+      bottom: 0;
+      background: var(--highlight);
+      color: var(--on-highlight);
+      transform: rotate(3deg);
+    }
+    .t-c {
+      left: 0;
+      bottom: 3.4rem;
+      background: var(--surface);
+      color: var(--ink);
+      transform: rotate(-2deg);
+    }
+    .billing {
+      margin: 0;
+      padding: var(--space-6) var(--gutter) var(--space-8);
+      background: var(--highlight);
+      color: var(--on-highlight);
+      text-align: center;
+      font-family: var(--font-frame);
+      font-stretch: 70%;
+      font-weight: 600;
+      font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.25rem);
+      letter-spacing: 0.16em;
+      line-height: 1.9;
+      text-transform: uppercase;
+    }
+    .billing .dot {
+      margin-inline: 0.5em;
+    }
+    .billing strong {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.7em;
+      letter-spacing: 0.03em;
+      line-height: 1;
+    }
+    .work {
+      padding-block: var(--space-16) var(--space-8);
+    }
+    .work h2 {
+      font-size: clamp(3rem, 2rem + 6vw, 7rem);
+    }
+    .piece-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: center;
+      padding-block: var(--space-8);
+      border-top: 3px solid var(--ink);
+    }
+    .media {
+      background: var(--surface);
+      border: 3px solid var(--ink);
+      box-shadow: 0.6rem 0.6rem 0 var(--ink);
+      padding: var(--space-3);
+    }
+    .piece h3 {
+      font-size: clamp(2.75rem, 1.6rem + 5.5vw, 6rem);
+      color: var(--accent);
+      margin-block: var(--space-2) var(--space-4);
+    }
+    .piece .caption {
+      display: grid;
+      gap: var(--space-2);
+    }
+    .about {
+      padding-block: var(--space-8) var(--space-24);
+    }
+    .about-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+      align-items: start;
+      background: var(--surface);
+      border: 3px solid var(--ink);
+      box-shadow: 0.6rem 0.6rem 0 var(--ink);
+      padding-block: var(--space-8);
+    }
+    .about h2 {
+      font-size: clamp(3rem, 2rem + 4vw, 5rem);
+    }
+    @media (min-width: 62rem) {
+      .hero-inner {
+        grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+        align-items: center;
+      }
+      h1 {
+        grid-column: 1 / -1;
+      }
+      .piece-inner {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        gap: var(--space-12);
+      }
+      .about-inner {
+        grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+        gap: var(--space-12);
+      }
+    }
+  }
+
+  /* ---------- Feed: one thing at a time ---------- */
+  :global(:root[data-look='feed']) {
+    .hero {
+      --stage-size: clamp(2.9rem, 13.4vw, 13.5rem);
+      --stage-leading: 0.86;
+      --stage-height: 1.74em;
+      --proto-height: 1.3em;
+      min-height: calc(100svh - 3rem);
+      display: grid;
+      border-bottom: var(--space-3) solid var(--spot);
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: var(--space-8);
+      padding-block: var(--space-8) var(--space-12);
+    }
+    h1 {
+      letter-spacing: -0.04em;
+    }
+    .l2,
+    .t2 {
+      color: var(--accent);
+    }
+    .say {
+      align-self: end;
+      padding-right: 5.5rem;
+    }
+    .lead {
+      font-size: var(--text-xl);
+      line-height: 1.35;
+    }
+    .rail {
+      position: absolute;
+      right: var(--gutter);
+      bottom: var(--space-12);
+      display: grid;
+      gap: var(--space-4);
+      font-family: var(--font-frame);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .rail a {
+      display: grid;
+      justify-items: center;
+      gap: var(--space-1);
+      text-decoration: none;
+      background: none;
+      color: var(--ink);
+    }
+    .rail svg {
+      width: 3.5rem;
+      height: 3.5rem;
+      padding: 0.95rem;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      transition:
+        background-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease);
+    }
+    .rail a:hover svg {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-inner {
+      position: static;
+    }
+    h1,
+    .say {
+      position: relative;
+    }
+    h1 {
+      z-index: 2;
+      pointer-events: none;
+    }
+    .say,
+    .rail {
+      z-index: 4;
+    }
+    /* The glitch: the right three quarters of the first screen. Invisible until it runs. */
+    .matrix {
+      position: absolute;
+      inset: 0 0 0 25%;
+      z-index: 3;
+      display: block;
+      background: none;
+      cursor: pointer;
+      --tip-x: 50%;
+      --tip-y: 50%;
+    }
+    .matrix:hover {
+      background: none;
+    }
+    .matrix canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      opacity: 0;
+    }
+    .matrix[data-on] canvas {
+      opacity: 1;
+    }
+    .matrix .tip {
+      position: absolute;
+      left: var(--tip-x);
+      top: var(--tip-y);
+      transform: translate(1rem, 1rem);
+      display: none;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      background: #d6ffe4;
+      color: #030a05;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .matrix:hover .tip,
+    .matrix:focus-visible .tip {
+      display: inline-flex;
+    }
+    .matrix:focus-visible {
+      outline-offset: -6px;
+      outline-color: #d6ffe4;
+      box-shadow: none;
+    }
+    /* On touch screens the burst still plays, but the area is not a tap target. */
+    @media (hover: none) {
+      .matrix {
+        pointer-events: none;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .matrix[data-on] canvas {
+        animation: glitch-in 260ms steps(1) both;
+      }
+      @keyframes glitch-in {
+        0% {
+          clip-path: inset(18% 0 55% 0);
+          transform: translateX(-2%);
+        }
+        35% {
+          clip-path: inset(48% 0 12% 0);
+          transform: translateX(1.5%);
+        }
+        70% {
+          clip-path: inset(0 0 70% 0);
+          transform: translateX(-1%);
+        }
+        100% {
+          clip-path: inset(0);
+          transform: none;
+        }
+      }
+    }
+    .work > .wrap {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      padding: 0;
+    }
+    .piece {
+      min-height: 100svh;
+      display: grid;
+      background: var(--surface);
+      border-bottom: var(--space-3) solid var(--spot);
+    }
+    .piece-inner {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: var(--space-8);
+      padding-block: var(--space-12);
+    }
+    .piece-inner > .caption:only-child {
+      grid-row: 2;
+    }
+    .media {
+      align-self: center;
+      width: min(100%, 60rem);
+      margin-inline: auto;
+    }
+    .piece h3 {
+      font-size: clamp(2.5rem, 1.5rem + 5vw, 5.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      margin-block: var(--space-2) var(--space-3);
+    }
+    .piece .summary {
+      font-size: var(--text-lg);
+    }
+    .piece .caption {
+      display: grid;
+      gap: var(--space-2);
+    }
+    .about {
+      min-height: 100svh;
+      display: grid;
+      align-items: center;
+      background: var(--sunk);
+      padding-block: var(--space-16);
+    }
+    .about-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-12);
+      align-items: end;
+    }
+    .about h2 {
+      font-size: clamp(3rem, 2rem + 6vw, 7rem);
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+    }
+    @media (min-width: 62rem) {
+      .about-inner {
+        grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      }
+    }
+  }
+</style>

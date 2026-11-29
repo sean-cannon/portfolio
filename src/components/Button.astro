@@ -1,0 +1,80 @@
+---
+/**
+ * Button or link with button weight. Renders <a> when `href` is set, otherwise <button>.
+ * Use for the one or two main actions on a page. Everything else is a plain link.
+ */
+interface Props {
+  href?: string;
+  variant?: 'solid' | 'outline';
+  type?: 'button' | 'submit';
+  disabled?: boolean;
+  /** Show an arrow after the label. For links that go somewhere. */
+  arrow?: boolean;
+}
+const { href, variant = 'solid', type = 'button', disabled = false, arrow = false } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const attrs = href ? { href } : { type, disabled };
+---
+
+<Tag class:list={['btn', variant]} {...attrs}>
+  <slot />
+  {
+    arrow && (
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+        <path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.75" />
+      </svg>
+    )
+  }
+</Tag>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-4);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-none);
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+  .solid {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .outline {
+    background: transparent;
+    color: var(--ink);
+  }
+  .btn:hover {
+    background: var(--highlight);
+    color: var(--on-highlight);
+    border-color: var(--on-highlight);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn svg {
+    transition: transform var(--dur-fast) var(--ease);
+  }
+  .btn:hover svg {
+    transform: translateX(3px);
+  }
+  /* Disabled is shown by a dashed border and a struck label, and stays readable. */
+  .btn:disabled {
+    background: transparent;
+    color: var(--ink-2);
+    border: 2px dashed var(--rule);
+    text-decoration: line-through;
+    cursor: not-allowed;
+    transform: none;
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+/**
+ * A drawing with numbered callouts. The drawing goes in the default slot and carries
+ * numbered pins (see wireframes/Pin.astro); `notes` is the matching legend, in the same order.
+ * The legend is real text, so the drawing itself only needs a short accessible name.
+ */
+interface Props {
+  notes: string[];
+  /** Smallest width the drawing may shrink to before the figure scrolls sideways. */
+  minWidth?: string;
+}
+const { notes, minWidth = '26rem' } = Astro.props;
+---
+
+<div class="annotated">
+  <div class="drawing" style={`min-width:${minWidth}`}><slot /></div>
+  <ol class="legend">
+    {notes.map((note) => <li><span set:html={note} /></li>)}
+  </ol>
+</div>
+
+<style>
+  .annotated {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .legend {
+    list-style: none;
+    counter-reset: pin;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    border-top: var(--line-thin);
+    min-width: 14rem;
+  }
+  .legend li {
+    counter-increment: pin;
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: var(--space-2);
+    align-items: baseline;
+    padding: var(--space-2) 0;
+    border-bottom: var(--line-thin);
+  }
+  .legend li::before {
+    content: counter(pin);
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    background: var(--highlight);
+    color: var(--on-highlight);
+    font-weight: 800;
+    font-size: var(--text-xs);
+    line-height: 1;
+  }
+  @media (min-width: 52rem) {
+    .annotated {
+      grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+    }
+  }
+</style>

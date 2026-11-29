@@ -1,0 +1,180 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import KeyFacts from '../../components/KeyFacts.astro';
+import Prose from '../../components/Prose.astro';
+import { getWork } from '../../lib/work';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const work = await getWork();
+  return work.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const sections = headings.filter((h) => h.depth === 2);
+const isTodo = (field: string) => data.todo.includes(field);
+
+const facts = [
+  { label: 'Summary', value: data.summary, wide: true, todo: isTodo('summary') },
+  { label: 'My role', value: data.role, todo: isTodo('role') },
+  { label: 'When', value: data.timeline, todo: isTodo('timeline') },
+  ...data.facts,
+  { label: 'Outcome', value: data.outcome, wide: true, todo: isTodo('outcome') },
+];
+const spotCss = data.spot
+  ? `:root{--spot:${data.spot.light}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--spot:${data.spot.dark}}}:root[data-theme="dark"]{--spot:${data.spot.dark}}`
+  : '';
+---
+
+<Base title={data.title} description={data.summary} bleed>
+  {spotCss && <style is:inline set:html={spotCss} />}
+  <article>
+    <header class="head">
+      <div class="wrap head-inner">
+      <p class="crumb frame-text"><a href={url('/work/')}>Work</a> <span aria-hidden="true">/</span> Case study</p>
+      <h1>{data.title}</h1>
+        <KeyFacts facts={facts} label={`${data.title} at a glance`} />
+      </div>
+    </header>
+
+    <div class="wrap panel layout">
+      {
+        sections.length > 1 && (
+          <nav class="contents" aria-labelledby="contents-label">
+            <p class="label" id="contents-label">
+              On this page
+            </p>
+            <ol>
+              {sections.map((s) => (
+                <li>
+                  <a href={`#${s.slug}`}>{s.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <Prose>
+        <Content />
+      </Prose>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .head-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  article {
+    padding-bottom: var(--space-24);
+  }
+  .head h1 {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: -0.035em;
+    margin-bottom: var(--space-4);
+  }
+  .crumb {
+    color: var(--ink-2);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    margin-top: var(--space-12);
+  }
+  .contents {
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+  }
+  .contents ol {
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    border-top: var(--line-thin);
+  }
+  .contents li {
+    border-bottom: var(--line-thin);
+  }
+  .contents a {
+    display: block;
+    padding: var(--space-2) 0;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  /* ---------- Poster: the title is the feature, the study is a sheet pasted under it ---------- */
+  :global(:root[data-look='poster']) {
+    article > .head {
+      padding-block: var(--space-8) var(--space-12);
+    }
+    article > .head h1 {
+      font-size: clamp(3.25rem, 1rem + 12vw, 12rem);
+      line-height: 0.92;
+      letter-spacing: 0.005em;
+      color: var(--accent);
+      text-shadow: 0.024em 0.02em 0 var(--ink);
+      margin-bottom: var(--space-6);
+    }
+    .crumb {
+      justify-self: start;
+      background: var(--highlight);
+      color: var(--on-highlight);
+      padding: 0.15em 0.6em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-stretch: 80%;
+      transform: rotate(-2deg);
+    }
+    .layout {
+      margin-top: 0;
+      padding-top: var(--space-12);
+    }
+  }
+
+  /* ---------- Feed: the title owns the first screen, facts sit low ---------- */
+  :global(:root[data-look='feed']) {
+    article > .head {
+      min-height: calc(100svh - 3rem);
+      display: grid;
+      border-bottom: var(--space-3) solid var(--spot);
+    }
+    .head-inner {
+      grid-template-rows: auto 1fr auto;
+      padding-block: var(--space-8) var(--space-12);
+    }
+    article > .head h1 {
+      font-size: clamp(2.9rem, 1rem + 11vw, 12rem);
+      line-height: 0.86;
+      letter-spacing: -0.04em;
+      align-self: start;
+      margin-bottom: var(--space-8);
+    }
+    .head-inner :global(.facts) {
+      align-self: end;
+    }
+    .layout {
+      margin-top: var(--space-16);
+    }
+    .contents a {
+      padding: var(--space-3) 0;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .layout {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+    .contents {
+      position: sticky;
+      top: var(--space-6);
+      align-self: start;
+    }
+  }
+</style>

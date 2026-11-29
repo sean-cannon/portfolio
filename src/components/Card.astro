@@ -1,0 +1,191 @@
+---
+/**
+ * Case-study entry for an index. A ruled row, not a floating box: title and summary on the
+ * left, facts on the right. The whole title is the link; nothing else in the card is clickable.
+ * Without `href` the card reads as "not built yet" and uses the dashed line.
+ */
+interface Props {
+  title: string;
+  summary: string;
+  href?: string;
+  meta?: string;
+  tags?: string[];
+  /** Hex or CSS colour for this study's spot mark. */
+  spot?: string;
+  headingLevel?: 2 | 3 | 4;
+}
+const { title, summary, href, meta, tags = [], spot, headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+---
+
+<article class:list={['card', { pending: !href }]} style={spot ? `--spot:${spot}` : undefined}>
+  <span class="spot" aria-hidden="true"></span>
+  <div class="body">
+    <H class="title">
+      {href ? <a href={href}>{title}</a> : title}
+    </H>
+    <p class="summary">{summary}</p>
+  </div>
+  <div class="side">
+    {meta && <p class="label">{meta}</p>}
+    {
+      tags.length > 0 && (
+        <ul class="tags" aria-label="Topics">
+          {tags.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--space-3) minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-4) var(--space-6);
+    padding-block: var(--space-6);
+    border-top: var(--line-heavy);
+  }
+  .card.pending {
+    border-top: var(--line-dashed);
+  }
+  .spot {
+    background: repeating-linear-gradient(135deg, var(--spot) 0 2px, transparent 2px 6px);
+    border: 1px solid var(--spot);
+  }
+  .pending .spot {
+    background: none;
+    border: var(--line-dashed);
+  }
+  .title {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
+  }
+  .title a {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.14em;
+  }
+  /* Stretch the title link over the card so the whole row is one target. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .card:has(.title a:hover) {
+    background: var(--surface);
+  }
+  .summary {
+    margin-top: var(--space-2);
+    max-width: 52ch;
+  }
+  .pending .title,
+  .pending .summary {
+    color: var(--ink-2);
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    list-style: none;
+    padding: 0;
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+  }
+  .tags li:not(:last-child)::after {
+    content: '/';
+    margin-left: var(--space-3);
+    color: var(--rule);
+  }
+  @media (max-width: 44rem) {
+    .card {
+      grid-template-columns: var(--space-3) minmax(0, 1fr);
+    }
+    .side {
+      grid-column: 2;
+    }
+  }
+
+  :global(:root[data-look='poster']) {
+    .card {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      border-top: 3px solid var(--ink);
+      padding-block: var(--space-8);
+      align-items: center;
+    }
+    .card .spot {
+      display: none;
+    }
+    @media (max-width: 44rem) {
+      .card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .card .side {
+        grid-column: 1;
+      }
+    }
+    .card .title {
+      font-size: clamp(2.5rem, 1.5rem + 5vw, 5.5rem);
+      line-height: 0.95;
+    }
+    .card:not(.pending) .title {
+      color: var(--title);
+    }
+    .card .title a {
+      text-decoration-thickness: 0.06em;
+      text-underline-offset: 0.1em;
+    }
+    .card .summary {
+      font-weight: 600;
+      margin-top: var(--space-3);
+    }
+    .card:has(.title a:hover) {
+      background: var(--sunk);
+    }
+    .card .title a:hover {
+      background: none;
+      color: var(--ink);
+    }
+  }
+  :global(:root[data-look='feed']) {
+    .card {
+      grid-template-columns: minmax(0, 1fr);
+      border-top: var(--space-2) solid var(--spot);
+      padding-block: var(--space-8) var(--space-12);
+    }
+    .card .spot {
+      display: none;
+    }
+    .card .title {
+      font-size: clamp(2.75rem, 1.5rem + 6vw, 6.5rem);
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+    }
+    .card .title a {
+      text-decoration: none;
+    }
+    .card .title a:hover {
+      background: none;
+      color: var(--accent);
+    }
+    .card .summary {
+      font-size: var(--text-xl);
+      line-height: 1.35;
+      margin-top: var(--space-4);
+    }
+    .card .side {
+      grid-column: 1;
+    }
+    .card:has(.title a:hover) {
+      background: none;
+    }
+  }
+</style>

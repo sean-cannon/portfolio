@@ -1,0 +1,53 @@
+---
+/** The redesign taken back to phones in React Native. Follows my notebook sketch. */
+import Pin from './Pin.astro';
+const three = [0, 1, 2];
+---
+
+<svg class="wf" viewBox="0 0 600 420" role="img" aria-label="Two phone screens. The first is the home screen: header content, a row of pinned content and learnlists, then channel rows. The second is a page of content with a comment bar fixed to the bottom.">
+  <defs>
+    <pattern id="lm-rn-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--spot);stroke-width:2"></line>
+    </pattern>
+    <clipPath id="lm-rn-phone1"><rect x="60" y="14" width="190" height="392" rx="20"></rect></clipPath>
+  </defs>
+
+  <!-- Phone 1: home -->
+  <rect class="wf-frame" x="60" y="14" width="190" height="392" rx="20"></rect>
+  <g clip-path="url(#lm-rn-phone1)">
+    <rect class="wf-img" x="60" y="14" width="190" height="128"></rect>
+    <path class="wf-ink" d="M76 124 l44 -52 l30 28 l34 -40 l52 64"></path>
+    <path class="wf-text" d="M76 160 h110"></path>
+    <line class="wf-ink" x1="60" y1="178" x2="250" y2="178"></line>
+    {
+      three.map((i) => (
+        <g>
+          <rect class="wf-box" x={80 + i * 60} y="192" width="46" height="40" />
+          <rect class="wf-box wf-new" x={74 + i * 60} y="198" width="46" height="40" style="fill:url(#lm-rn-hatch)" />
+        </g>
+      ))
+    }
+    <circle class="wf-img" cx="82" cy="266" r="7"></circle>
+    <path class="wf-text" d="M98 266 h70"></path>
+    {[0, 1, 2, 3].map((i) => <rect class="wf-img" x={74 + i * 56} y="282" width="46" height="36" />)}
+    <circle class="wf-img" cx="82" cy="344" r="7"></circle>
+    <path class="wf-text" d="M98 344 h90"></path>
+    {[0, 1, 2, 3].map((i) => <rect class="wf-img" x={74 + i * 56} y="360" width="46" height="36" />)}
+  </g>
+  <rect class="wf-ink" x="60" y="14" width="190" height="392" rx="20" style="stroke-width:2"></rect>
+
+  <!-- Phone 2: a page -->
+  <rect class="wf-frame" x="340" y="14" width="190" height="392" rx="20"></rect>
+  <rect class="wf-img" x="356" y="36" width="158" height="118"></rect>
+  <path class="wf-ink" d="M370 138 l34 -44 l24 22 l34 -46 l40 68"></path>
+  <path class="wf-text" d="M358 178 h150 M358 198 h156 M358 218 h132 M358 238 h150 M358 258 h90"></path>
+  <rect class="wf-box" x="356" y="352" width="158" height="40"></rect>
+  <circle class="wf-img" cx="374" cy="372" r="8"></circle>
+  <path class="wf-text" d="M392 372 h90"></path>
+
+  <Pin n={1} x={26} y={80} to={[60, 80]} />
+  <Pin n={2} x={26} y={218} to={[74, 218]} />
+  <Pin n={3} x={26} y={300} to={[74, 300]} />
+  <Pin n={4} x={566} y={210} to={[514, 210]} />
+  <Pin n={5} x={566} y={372} to={[514, 372]} />
+</svg>

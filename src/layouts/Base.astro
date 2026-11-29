@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+import { tokensCss, defaultLook } from '../tokens';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { url } from '../lib/url';
+// Preload the two faces used above the fold so text does not reflow when they arrive.
+import frameFont from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
+import readFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Short name for this page, shown in the footer title block. Defaults to `title`. */
+  sheet?: string;
+  /** Let the page run edge to edge and place its own wrappers. The home page uses this. */
+  bleed?: boolean;
+}
+
+const { title, description, sheet = title, bleed = false } = Astro.props;
+const fullTitle = title === 'Sean Cannon' ? 'Sean Cannon, design engineer' : `${title} · Sean Cannon`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-look={defaultLook}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <link rel="preload" as="font" type="font/woff2" href={frameFont} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={readFont} crossorigin />
+    <style is:inline set:html={tokensCss()} />
+    <script is:inline>
+      // Apply a saved theme and look before first paint. With no saved theme the CSS follows the system setting.
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        var l = localStorage.getItem('look');
+        if (l === 'poster' || l === 'feed') document.documentElement.dataset.look = l;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <Header />
+    <main id="main" tabindex="-1" class:list={{ bleed }}>
+      {
+        bleed ? (
+          <slot />
+        ) : (
+          <div class="wrap panel">
+            <slot />
+          </div>
+        )
+      }
+    </main>
+    <Footer sheet={sheet} />
+  </body>
+</html>

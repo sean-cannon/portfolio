@@ -1,0 +1,52 @@
+---
+/** Desktop home: the single feed becomes shelves. Follows my notebook sketch. */
+import Pin from './Pin.astro';
+const tiles = [0, 1, 2, 3, 4];
+---
+
+<svg class="wf" viewBox="0 0 680 470" role="img" aria-label="A desktop browser window. Header content at the top, then a row of pinned content and learnlists, then two channel rows of five tiles each.">
+  <defs>
+    <pattern id="lm-home-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--spot);stroke-width:2"></line>
+    </pattern>
+  </defs>
+  <rect class="wf-frame" x="14" y="14" width="600" height="442"></rect>
+  <line class="wf-ink" x1="14" y1="40" x2="614" y2="40"></line>
+  <circle class="wf-dot" cx="30" cy="27" r="4"></circle>
+  <circle class="wf-dot" cx="44" cy="27" r="4"></circle>
+  <circle class="wf-dot" cx="58" cy="27" r="4"></circle>
+
+  <!-- Header content -->
+  <rect class="wf-img" x="40" y="58" width="190" height="96"></rect>
+  <path class="wf-ink" d="M54 140 l40 -44 l28 24 l36 -46 l58 66"></path>
+  <path class="wf-text" d="M254 76 h240 M254 96 h170 M254 114 h200"></path>
+  <circle class="wf-current" cx="258" cy="142" r="5"></circle>
+  <circle class="wf-box" cx="276" cy="142" r="5"></circle>
+  <circle class="wf-box" cx="294" cy="142" r="5"></circle>
+  <circle class="wf-box" cx="312" cy="142" r="5"></circle>
+  <circle class="wf-box" cx="330" cy="142" r="5"></circle>
+  <line class="wf-ink" x1="14" y1="172" x2="614" y2="172"></line>
+
+  <!-- Pinned content and learnlists -->
+  {
+    tiles.map((i) => (
+      <g>
+        {i < 3 && <rect class="wf-box" x={46 + i * 112} y="184" width="96" height="58" />}
+        <rect class="wf-box" x={40 + i * 112} y="190" width="96" height="58" style={i < 3 ? 'fill:url(#lm-home-hatch)' : undefined} />
+        {i < 3 && <rect class="wf-box wf-new" x={40 + i * 112} y="190" width="96" height="58" style="fill:none" />}
+      </g>
+    ))
+  }
+
+  <!-- Channel rows -->
+  <rect class="wf-img" x="40" y="268" width="14" height="14"></rect>
+  <path class="wf-text" d="M64 275 h90"></path>
+  {tiles.map((i) => <rect class="wf-img" x={40 + i * 112} y="292" width="96" height="58" />)}
+  <rect class="wf-img" x="40" y="368" width="14" height="14"></rect>
+  <path class="wf-text" d="M64 375 h120"></path>
+  {tiles.map((i) => <rect class="wf-img" x={40 + i * 112} y="392" width="96" height="58" />)}
+
+  <Pin n={1} x={650} y={106} to={[588, 106]} />
+  <Pin n={2} x={650} y={219} to={[588, 219]} />
+  <Pin n={3} x={650} y={321} to={[588, 321]} />
+</svg>

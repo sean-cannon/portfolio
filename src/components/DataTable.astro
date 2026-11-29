@@ -1,0 +1,75 @@
+---
+/**
+ * Wrapper for a data table. Put a normal <table> inside, with <th scope> on headers.
+ * On narrow screens the table scrolls sideways inside a focusable, named region,
+ * so the page itself never scrolls horizontally.
+ */
+interface Props {
+  /** Shown above the table and used as its accessible name. */
+  caption: string;
+  /** Tighter rows for reference tables. */
+  dense?: boolean;
+}
+const { caption, dense = false } = Astro.props;
+const id = `t-${caption.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+---
+
+<div class:list={['table', { dense }]}>
+  <p class="label" id={id}>{caption}</p>
+  <div class="scroll" role="region" aria-labelledby={id} tabindex="0">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .label {
+    margin-bottom: var(--space-2);
+  }
+  .scroll {
+    overflow-x: auto;
+    border-top: var(--line-heavy);
+    border-bottom: var(--line-heavy);
+  }
+  .table :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-frame);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .table :global(th),
+  .table :global(td) {
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: var(--line-thin);
+  }
+  .table :global(th:last-child),
+  .table :global(td:last-child) {
+    padding-right: 0;
+  }
+  .table :global(tbody tr:last-child > *) {
+    border-bottom: 0;
+  }
+  .table :global(thead th) {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--ink);
+    white-space: nowrap;
+  }
+  .table :global(tbody th) {
+    font-weight: 700;
+  }
+  .table :global(.num) {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .dense :global(th),
+  .dense :global(td) {
+    padding-block: var(--space-2);
+  }
+</style>

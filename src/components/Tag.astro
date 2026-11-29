@@ -1,0 +1,28 @@
+---
+/** A short, non-interactive label: a skill, a tool, a status. */
+interface Props {
+  /** `draft` uses the dashed "not built yet" line. */
+  variant?: 'default' | 'draft';
+}
+const { variant = 'default' } = Astro.props;
+---
+
+<span class:list={['tag', variant]}><slot /></span>
+
+<style>
+  .tag {
+    display: inline-block;
+    padding: 0.15em 0.5em;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-mark);
+    font-family: var(--font-frame);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .draft {
+    border: 1px dashed var(--redline);
+    color: var(--redline);
+  }
+</style>

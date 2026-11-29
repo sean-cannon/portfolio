@@ -1,0 +1,18 @@
+---
+/** A numbered callout pin inside a wireframe SVG, with a leader line to the part it names. */
+interface Props {
+  n: number;
+  x: number;
+  y: number;
+  /** Where the leader line ends: the part being named. */
+  to: [number, number];
+}
+const { n, x, y, to } = Astro.props;
+---
+
+<g class="wf-pin">
+  <line class="wf-leader" x1={x} y1={y} x2={to[0]} y2={to[1]}></line>
+  <circle class="wf-dot" cx={to[0]} cy={to[1]} r="2.5" style="fill:var(--ink);stroke:none"></circle>
+  <circle cx={x} cy={y} r="12"></circle>
+  <text x={x} y={y + 0.5}>{n}</text>
+</g>

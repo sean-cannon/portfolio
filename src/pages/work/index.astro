@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { getWork } from '../../lib/work';
+import { url } from '../../lib/url';
+
+const work = await getWork();
+---
+
+<Base title="Work" description="Case studies by Sean Cannon, design engineer.">
+  <h1>Work</h1>
+  <p class="lead intro">
+    This is client work under NDA, so client names are left out and no real screens are shown. Every figure is a recreated screen with dummy
+    data, a wireframe, a blurred screenshot or a sketch redrawn from memory, and each one says which.
+  </p>
+  <div class="index">
+    {
+      work.map((entry) => (
+        <Card
+          title={entry.data.title}
+          summary={entry.data.summary}
+          href={url(`/work/${entry.id}/`)}
+          meta={`${entry.data.role}, ${entry.data.timeline}`}
+          tags={entry.data.tags}
+          spot={entry.data.spot?.light}
+          headingLevel={2}
+        />
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .intro {
+    margin-top: var(--space-4);
+  }
+  .index {
+    margin-top: var(--space-12);
+    border-bottom: var(--line-heavy);
+  }
+  :global(:root[data-look='feed']) .index {
+    border-bottom: 0;
+  }
+</style>

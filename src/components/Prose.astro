@@ -1,0 +1,103 @@
+---
+/**
+ * Long-form reading column. Wrap rendered Markdown/MDX in this.
+ * Text runs at the reading measure; figures, tables and callouts may run wider.
+ */
+---
+
+<div class="prose"><slot /></div>
+
+<style is:global>
+  .prose {
+    --flow: var(--space-4);
+  }
+  .prose > * {
+    max-width: var(--measure);
+  }
+  .prose > * + * {
+    margin-top: var(--flow);
+  }
+  .prose > .figure,
+  .prose > .table,
+  .prose > .facts {
+    max-width: none;
+  }
+  .prose > .figure,
+  .prose > .table,
+  .prose > .callout,
+  .prose > pre,
+  .prose > .todo.block {
+    margin-block: var(--space-8);
+  }
+  .prose > h2 {
+    margin-top: var(--space-16);
+    padding-top: var(--space-4);
+    border-top: var(--line-heavy);
+    max-width: none;
+  }
+  .prose > h2:first-child {
+    margin-top: 0;
+  }
+  .prose > h3 {
+    margin-top: var(--space-12);
+  }
+  .prose > h4 {
+    margin-top: var(--space-8);
+  }
+  .prose > h2 + *,
+  .prose > h3 + *,
+  .prose > h4 + * {
+    margin-top: var(--space-3);
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.25em;
+  }
+  .prose li + li {
+    margin-top: var(--space-2);
+  }
+  .prose li::marker {
+    font-family: var(--font-frame);
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .prose blockquote {
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--ink);
+    font-style: italic;
+  }
+  .prose strong {
+    font-weight: 700;
+  }
+
+
+  :root[data-look='poster'] .prose > h2 {
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    border-top-width: 3px;
+    padding-top: var(--space-6);
+  }
+  :root[data-look='poster'] .prose > .figure,
+  :root[data-look='poster'] .prose > .callout {
+    margin-block: var(--space-12);
+  }
+  :root[data-look='feed'] .prose > h2 {
+    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 4.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    border-top: var(--space-2) solid var(--spot);
+    padding-top: var(--space-8);
+    margin-top: var(--space-24);
+  }
+  :root[data-look='feed'] .prose > h2:first-child {
+    margin-top: 0;
+  }
+  :root[data-look='feed'] .prose > p,
+  :root[data-look='feed'] .prose > ul,
+  :root[data-look='feed'] .prose > ol {
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+  :root[data-look='feed'] .prose > .figure {
+    margin-block: var(--space-12);
+  }
+</style>
