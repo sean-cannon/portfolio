@@ -66,18 +66,17 @@ const facts = [
 
       <div class="ballyhoo only-poster">
         <div class="oval" aria-hidden="true"><LmDesktopLearnlist /></div>
-        <p class="tag t-a">He thought of it!</p>
-        <p class="tag t-b">Then he shipped it!</p>
-        <p class="tag t-c">10 years, one person</p>
+        <p class="tag t-a">From idea<span class="grow g-2">&nbsp;to reality</span></p>
+        <p class="tag t-b">He can think it<span class="grow g-4">&nbsp;&amp; build it!</span></p>
       </div>
 
       <a
-        class="matrix only-feed"
+        class="burst"
         href="https://github.com/sean-cannon"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Yes, I'm a developer. Open my GitHub in a new tab."
-        data-matrix
+        data-burst
       >
         <canvas aria-hidden="true"></canvas>
         <span class="tip" aria-hidden="true">
@@ -106,7 +105,7 @@ const facts = [
       A <strong>Sean Cannon</strong> production <span class="dot" aria-hidden="true">·</span> research <span class="dot" aria-hidden="true">·</span> interface design
       <span class="dot" aria-hidden="true">·</span> React <span class="dot" aria-hidden="true">·</span> React Native <span class="dot" aria-hidden="true">·</span> TypeScript
       <span class="dot" aria-hidden="true">·</span> C#/.NET <span class="dot" aria-hidden="true">·</span> SQL Server <span class="dot" aria-hidden="true">·</span> Azure
-      <span class="dot" aria-hidden="true">·</span> starring <strong>Learner Mobile</strong> <span class="dot" aria-hidden="true">·</span> tested to WCAG 2.2 AA
+      <span class="dot" aria-hidden="true">·</span> starring <strong>Learner Mobile</strong> <span class="dot" aria-hidden="true">·</span> this site tested to WCAG 2.2 AA
     </p>
 
     <script is:inline>
@@ -128,8 +127,7 @@ const facts = [
           timers = steps.map(function (ms, stage) {
             return setTimeout(function () {
               hero.dataset.stage = String(stage);
-              // In the Feed look the code bursts follow, and their script ends the run.
-              if (stage === 4 && document.documentElement.dataset.look !== 'feed') done();
+              // The code bursts follow stage 4, and their script ends the run.
             }, ms);
           });
           hero.dataset.playing = '1';
@@ -143,7 +141,7 @@ const facts = [
           hero.dispatchEvent(new CustomEvent('hero:stop'));
         }
         hero.addEventListener('hero:done', done);
-        // The run lasts longer than five seconds in the Feed look, so the same button stops it at any
+        // The run lasts longer than five seconds, so the same button stops it at any
         // point (WCAG 2.2.2). It never starts for people who ask for less motion.
         if (!still.matches) {
           button.hidden = false;
@@ -158,9 +156,11 @@ const facts = [
   </section>
 
   <script>
-    // Feed look only: for a moment, most of the first screen "glitches" into falling code.
+    // For a moment, code takes over part of the first screen.
+    // Feed: most of the screen "glitches" into falling code.
+    // Poster: the halftone dots behind the headline swell into solid ink with code showing through.
     // It plays three times after the headline lands on Developer, and once more each time the pointer or focus enters it.
-    const link = document.querySelector<HTMLAnchorElement>('[data-matrix]');
+    const link = document.querySelector<HTMLAnchorElement>('[data-burst]');
     const hero = document.querySelector<HTMLElement>('[data-hero]');
     const canvas = link?.querySelector('canvas');
     const ctx = canvas?.getContext('2d');
@@ -170,7 +170,9 @@ const facts = [
       const size = 18;
       let drops: number[] = [];
       let timer = 0;
+      let startedAt = 0;
       let stopAt = 0;
+      const root = document.documentElement;
 
       const fit = () => {
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -178,6 +180,7 @@ const facts = [
         canvas.width = Math.max(1, Math.round(width * ratio));
         canvas.height = Math.max(1, Math.round(height * ratio));
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        if (root.dataset.look === 'poster') return { width, height };
         ctx.font = `${size}px ui-monospace, Menlo, Consolas, monospace`;
         ctx.fillStyle = '#030a05';
         ctx.fillRect(0, 0, width, height);
@@ -199,6 +202,44 @@ const facts = [
         });
       };
 
+      const code = 'const idea = think(); const product = build(idea); ship(product); ';
+      const cell = 16;
+      const clamp = (n: number) => Math.min(1, Math.max(0, n));
+
+      /** One Poster frame. `age` and `left` are the milliseconds since the start and until the end. */
+      const print = (width: number, height: number, age: number, left: number) => {
+        const css = getComputedStyle(root);
+        const ink = css.getPropertyValue('--ink').trim();
+        const paper = css.getPropertyValue('--paper').trim();
+        const origin = { x: width * 0.35, y: height * 0.75 };
+        const reach = Math.hypot(Math.max(origin.x, width - origin.x), origin.y);
+        const shift = Math.floor(age / 160);
+        ctx.clearRect(0, 0, width, height);
+        ctx.font = `700 ${cell - 1}px ui-monospace, Menlo, Consolas, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const letters: [string, number, number][] = [];
+        ctx.fillStyle = ink;
+        ctx.beginPath();
+        for (let row = 0; row * cell < height; row++) {
+          for (let col = 0; col * cell < width; col++) {
+            const x = (col + 0.5) * cell;
+            const y = (row + 0.5) * cell;
+            const away = Math.hypot(x - origin.x, y - origin.y) / reach;
+            const grown = clamp(((Math.min(age, left) / 500) * 1.4 - away) / 0.4);
+            if (grown === 0) continue;
+            // At full size the dots are wider than their cells, so they merge into solid ink.
+            const radius = grown * cell * 0.75;
+            ctx.moveTo(x + radius, y);
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            if (grown > 0.7) letters.push([code[(col + row * 11 + shift) % code.length], x, y]);
+          }
+        }
+        ctx.fill();
+        ctx.fillStyle = paper;
+        letters.forEach(([letter, x, y]) => ctx.fillText(letter, x, y));
+      };
+
       const stop = () => {
         window.clearInterval(timer);
         timer = 0;
@@ -206,22 +247,33 @@ const facts = [
       };
 
       const start = (ms: number) => {
-        if (document.documentElement.dataset.look !== 'feed') return;
         stopAt = performance.now() + ms;
         if (timer) return;
+        startedAt = performance.now();
+        const poster = root.dataset.look === 'poster';
         const { width, height } = fit();
-        // Start part-way down so the first frame already looks like running code.
-        for (let i = 0; i < 26; i++) draw(width, height);
+        if (poster) {
+          // With reduced motion this is the only frame, so it is drawn full size.
+          print(width, height, still.matches ? ms : 0, ms);
+        } else {
+          // Start part-way down so the first frame already looks like running code.
+          for (let i = 0; i < 26; i++) draw(width, height);
+        }
         link.setAttribute('data-on', '');
         if (still.matches) {
           // No animation: show one still frame briefly, then clear it.
           timer = window.setTimeout(stop, ms);
           return;
         }
-        timer = window.setInterval(() => {
-          draw(width, height);
-          if (performance.now() > stopAt) stop();
-        }, 55);
+        timer = window.setInterval(
+          () => {
+            const now = performance.now();
+            if (poster) print(width, height, now - startedAt, stopAt - now);
+            else draw(width, height);
+            if (now > stopAt) stop();
+          },
+          poster ? 33 : 55,
+        );
       };
 
       // After the headline rests on its final words: three bursts with a pause between, then it stops.
@@ -234,11 +286,13 @@ const facts = [
         queue.forEach((id) => window.clearTimeout(id));
         queue = [];
       };
+      // Each look draws its own burst, so switching looks ends the one that is running.
+      new MutationObserver(stop).observe(root, { attributes: true, attributeFilter: ['data-look'] });
+
       if (!still.matches) {
-        new MutationObserver(() => {
+        const queueBursts = () => {
           if (hero.dataset.stage === '0') cancel();
           if (hero.dataset.stage === '4' && hero.dataset.playing && queue.length === 0) {
-            if (document.documentElement.dataset.look !== 'feed') return;
             for (let i = 0; i < BURSTS; i++) {
               queue.push(window.setTimeout(() => start(BURST_MS), 300 + i * (BURST_MS + GAP_MS)));
             }
@@ -252,7 +306,9 @@ const facts = [
               ),
             );
           }
-        }).observe(hero, { attributes: true, attributeFilter: ['data-stage'] });
+        };
+        new MutationObserver(queueBursts).observe(hero, { attributes: true, attributeFilter: ['data-stage'] });
+        queueBursts(); // In case the headline finished before this script loaded.
         hero.addEventListener('hero:stop', () => {
           cancel();
           stop();
@@ -483,6 +539,57 @@ const facts = [
     }
   }
 
+  /* ---------- Shared: the code burst. Each look sets its area and tip colours. ---------- */
+  .burst {
+    position: absolute;
+    z-index: 3;
+    display: block;
+    background: none;
+    cursor: pointer;
+    --tip-x: 50%;
+    --tip-y: 50%;
+  }
+  .burst:hover {
+    background: none;
+  }
+  .burst canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    opacity: 0;
+  }
+  .burst[data-on] canvas {
+    opacity: 1;
+  }
+  .burst .tip {
+    position: absolute;
+    left: var(--tip-x);
+    top: var(--tip-y);
+    transform: translate(1rem, 1rem);
+    display: none;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .burst:hover .tip,
+  .burst:focus-visible .tip {
+    display: inline-flex;
+  }
+  /* On touch screens the burst still plays, but the area is not a tap target. */
+  @media (hover: none) {
+    .burst {
+      pointer-events: none;
+    }
+  }
+
   /* ---------- Poster: a double-bill one-sheet ---------- */
   :global(:root[data-look='poster']) {
     .hero {
@@ -562,19 +669,39 @@ const facts = [
       color: var(--on-accent);
       transform: rotate(-4deg);
     }
+    /* Both tags are pinned on the left, so they grow to the right like the headline does. */
     .t-b {
-      right: 0;
+      left: 8%;
       bottom: 0;
       background: var(--highlight);
       color: var(--on-highlight);
       transform: rotate(3deg);
     }
-    .t-c {
-      left: 0;
-      bottom: 3.4rem;
+    [data-stage='0'] .g-2,
+    [data-stage='1'] .g-2,
+    [data-stage='0'] .t-b,
+    [data-stage='1'] .t-b,
+    [data-stage='2'] .t-b,
+    [data-stage='3'] .g-4 {
+      display: none;
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+    }
+    /* Covers the headline, edge to edge, and stops above the text. */
+    .burst {
+      inset: 0 0 auto;
+      font-size: var(--stage-size);
+      height: calc(var(--space-4) + var(--stage-height));
+    }
+    .burst .tip {
       background: var(--surface);
       color: var(--ink);
-      transform: rotate(-2deg);
+      border: 3px solid var(--ink);
+    }
+    .burst:focus-visible {
+      outline-offset: -6px;
     }
     .billing {
       margin: 0;
@@ -755,64 +882,20 @@ const facts = [
       z-index: 4;
     }
     /* The glitch: the right three quarters of the first screen. Invisible until it runs. */
-    .matrix {
-      position: absolute;
+    .burst {
       inset: 0 0 0 25%;
-      z-index: 3;
-      display: block;
-      background: none;
-      cursor: pointer;
-      --tip-x: 50%;
-      --tip-y: 50%;
     }
-    .matrix:hover {
-      background: none;
-    }
-    .matrix canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      max-width: none;
-      opacity: 0;
-    }
-    .matrix[data-on] canvas {
-      opacity: 1;
-    }
-    .matrix .tip {
-      position: absolute;
-      left: var(--tip-x);
-      top: var(--tip-y);
-      transform: translate(1rem, 1rem);
-      display: none;
-      align-items: center;
-      gap: var(--space-2);
-      padding: var(--space-2) var(--space-3);
+    .burst .tip {
       background: #d6ffe4;
       color: #030a05;
-      font-family: var(--font-mono);
-      font-size: var(--text-sm);
-      font-weight: 700;
-      white-space: nowrap;
-      pointer-events: none;
     }
-    .matrix:hover .tip,
-    .matrix:focus-visible .tip {
-      display: inline-flex;
-    }
-    .matrix:focus-visible {
+    .burst:focus-visible {
       outline-offset: -6px;
       outline-color: #d6ffe4;
       box-shadow: none;
     }
-    /* On touch screens the burst still plays, but the area is not a tap target. */
-    @media (hover: none) {
-      .matrix {
-        pointer-events: none;
-      }
-    }
     @media (prefers-reduced-motion: no-preference) {
-      .matrix[data-on] canvas {
+      .burst[data-on] canvas {
         animation: glitch-in 260ms steps(1) both;
       }
       @keyframes glitch-in {

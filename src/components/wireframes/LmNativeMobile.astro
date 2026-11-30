@@ -1,10 +1,12 @@
 ---
-/** The redesign taken back to phones in React Native. Follows my notebook sketch. */
+/** The redesign taken back to phones in React Native. Phone 2 is a page in a learnlist. */
 import Pin from './Pin.astro';
 const three = [0, 1, 2];
+/** Left edge of each tile: three fit, and the screen edge cuts the fourth in half. */
+const row = [74, 125.3, 176.6, 228];
 ---
 
-<svg class="wf" viewBox="0 0 600 420" role="img" aria-label="Two phone screens. The first is the home screen: header content, a row of pinned content and learnlists, then channel rows. The second is a page of content with a comment bar fixed to the bottom.">
+<svg class="wf" viewBox="0 0 600 420" role="img" aria-label="Two phone screens. The first is the home screen: header content, a row of pinned content and learnlists, a learnlist row that starts with next up, then channel rows. The learnlist and channel rows each show three and a half items. The second is a page in a learnlist: content, a light bulb button, a floating comment button, then a bar at the bottom that reads 2/6 between previous and next arrows.">
   <defs>
     <pattern id="lm-rn-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--spot);stroke-width:2"></line>
@@ -15,24 +17,30 @@ const three = [0, 1, 2];
   <!-- Phone 1: home -->
   <rect class="wf-frame" x="60" y="14" width="190" height="392" rx="20"></rect>
   <g clip-path="url(#lm-rn-phone1)">
-    <rect class="wf-img" x="60" y="14" width="190" height="128"></rect>
-    <path class="wf-ink" d="M76 124 l44 -52 l30 28 l34 -40 l52 64"></path>
-    <path class="wf-text" d="M76 160 h110"></path>
-    <line class="wf-ink" x1="60" y1="178" x2="250" y2="178"></line>
+    <rect class="wf-img" x="60" y="14" width="190" height="84"></rect>
+    <path class="wf-ink" d="M76 88 l44 -38 l30 20 l34 -32 l52 46"></path>
+    <path class="wf-text" d="M76 111 h110"></path>
+    <line class="wf-ink" x1="60" y1="124" x2="250" y2="124"></line>
     {
       three.map((i) => (
         <g>
-          <rect class="wf-box" x={80 + i * 60} y="192" width="46" height="40" />
-          <rect class="wf-box wf-new" x={74 + i * 60} y="198" width="46" height="40" style="fill:url(#lm-rn-hatch)" />
+          <rect class="wf-box" x={80 + i * 60} y="134" width="46" height="28" />
+          <rect class="wf-box wf-new" x={74 + i * 60} y="139" width="46" height="28" style="fill:url(#lm-rn-hatch)" />
         </g>
       ))
     }
-    <circle class="wf-img" cx="82" cy="266" r="7"></circle>
-    <path class="wf-text" d="M98 266 h70"></path>
-    {[0, 1, 2, 3].map((i) => <rect class="wf-img" x={74 + i * 56} y="282" width="46" height="36" />)}
-    <circle class="wf-img" cx="82" cy="344" r="7"></circle>
-    <path class="wf-text" d="M98 344 h90"></path>
-    {[0, 1, 2, 3].map((i) => <rect class="wf-img" x={74 + i * 56} y="360" width="46" height="36" />)}
+
+    <!-- A learnlist opened out into its own row. Every bucket shows three and a half items. -->
+    <text class="wf-word" x="74" y="190" style="font-size:12px">Learnlist</text>
+    {row.map((x, i) => <rect class={i === 0 ? 'wf-current' : 'wf-box wf-new'} x={x} y="212" width="44" height="34" />)}
+    <text class="wf-word" x="74" y="207" style="font-size:10px">Next up</text>
+
+    <circle class="wf-img" cx="82" cy="264" r="7"></circle>
+    <path class="wf-text" d="M98 264 h70"></path>
+    {row.map((x) => <rect class="wf-img" x={x} y="278" width="44" height="34" />)}
+    <circle class="wf-img" cx="82" cy="332" r="7"></circle>
+    <path class="wf-text" d="M98 332 h90"></path>
+    {row.map((x) => <rect class="wf-img" x={x} y="346" width="44" height="34" />)}
   </g>
   <rect class="wf-ink" x="60" y="14" width="190" height="392" rx="20" style="stroke-width:2"></rect>
 
@@ -41,13 +49,21 @@ const three = [0, 1, 2];
   <rect class="wf-img" x="356" y="36" width="158" height="118"></rect>
   <path class="wf-ink" d="M370 138 l34 -44 l24 22 l34 -46 l40 68"></path>
   <path class="wf-text" d="M358 178 h150 M358 198 h156 M358 218 h132 M358 238 h150 M358 258 h90"></path>
-  <rect class="wf-box" x="356" y="352" width="158" height="40"></rect>
-  <circle class="wf-img" cx="374" cy="372" r="8"></circle>
-  <path class="wf-text" d="M392 372 h90"></path>
+  <!-- Light bulb, then the floating comment button -->
+  <circle class="wf-box" cx="496" cy="284" r="16"></circle>
+  <path class="wf-ink" d="M493 289 v-3 a7 7 0 1 1 6 0 v3 z M493 293 h6" style="stroke-width:1.5"></path>
+  <circle class="wf-box" cx="496" cy="326" r="16"></circle>
+  <path class="wf-ink" d="M488 319 h16 v11 h-9 l-4 4 v-4 h-3 z" style="stroke-width:1.5"></path>
+  <rect class="wf-box wf-new" x="356" y="352" width="158" height="36"></rect>
+  <path class="wf-ink" d="M380 362 l-8 8 l8 8 M490 362 l8 8 l-8 8" style="stroke-width:2"></path>
+  <text class="wf-word" x="435" y="375" text-anchor="middle">2/6</text>
 
-  <Pin n={1} x={26} y={80} to={[60, 80]} />
-  <Pin n={2} x={26} y={218} to={[74, 218]} />
-  <Pin n={3} x={26} y={300} to={[74, 300]} />
-  <Pin n={4} x={566} y={210} to={[514, 210]} />
-  <Pin n={5} x={566} y={372} to={[514, 372]} />
+  <Pin n={1} x={26} y={60} to={[60, 60]} />
+  <Pin n={2} x={26} y={153} to={[74, 153]} />
+  <Pin n={3} x={26} y={229} to={[74, 229]} />
+  <Pin n={4} x={26} y={295} to={[74, 295]} />
+  <Pin n={5} x={566} y={198} to={[514, 198]} />
+  <Pin n={6} x={566} y={284} to={[512, 284]} />
+  <Pin n={7} x={566} y={326} to={[512, 326]} />
+  <Pin n={8} x={566} y={370} to={[514, 370]} />
 </svg>
